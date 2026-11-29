@@ -35,7 +35,10 @@ Enter submits the full draft and Shift+Enter inserts a newline. Foreground
 programs and unsupported shells receive normal terminal input. At an idle
 prompt, Ctrl+C copies the active selection, or clears an unselected draft
 and forwards Ctrl+C. During foreground execution it forwards Ctrl+C even
-with text selected. Completion is tracked in MYT-030.
+with text selected. At a supported prompt, Tab opens command, path, and option suggestions from
+Zsh. Use arrows or Tab to navigate, Enter to accept, and Escape to dismiss.
+Accepting a suggestion leaves the draft editable. Coverage follows installed
+Zsh completion definitions, with up to 128 suggestions per request.
 
 ### GTK4/VTE reference
 

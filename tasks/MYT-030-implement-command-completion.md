@@ -17,10 +17,15 @@ Add completion to the app-owned command editor from MYT-011. Use a shared comple
 - NFR-4 · Native Wayland
 - NFR-5 · Dependency independence
 
+## Conclusion
+
+Command, path, and option completion passed the integrated and native Wayland
+acceptance checks. Coverage follows the installed Zsh completion definitions.
+
 ## Dev notes
 
 - Depends on MYT-011 for the editable buffer and shell-state boundary.
-- Completion coverage remains an open product decision. Record the agreed sources and examples before implementation.
+- Agreed scope includes command names, file/directory paths, and command options, with Zsh first. Tab requests suggestions, arrow keys navigate, Enter accepts a candidate without submitting, and Escape dismisses. History search remains separate. Verify the native Zsh completion system as the source of command-specific options, including examples such as git --ver and ls --a.
 
 ### Implementation and verification
 
