@@ -1,4 +1,5 @@
 use alacritty_terminal::event_loop::{EventLoopSender, Msg};
+use mytthy::completion::{Candidate, Request as CompletionRequest};
 use std::{
     fs::{self, File, OpenOptions},
     io::{self, Read, Write},
@@ -22,6 +23,10 @@ use std::{
 #[derive(Clone)]
 pub(super) enum Event {
     Changed,
+    Completed {
+        request: CompletionRequest,
+        result: Result<Vec<Candidate>, String>,
+    },
     Submitted {
         generation: u64,
         result: Result<(), String>,
@@ -110,6 +115,12 @@ impl Prepared {
                         ),
                     });
                 }
+                if let Some(request) = worker.state.lock().unwrap().completion.take() {
+                    notify(Event::Completed {
+                        request,
+                        result: Err("Shell completion channel closed".into()),
+                    });
+                }
                 notify(Event::Changed);
             })?;
         Ok(Handle { shared, requests })
@@ -118,7 +129,7 @@ impl Prepared {
     fn run(
         self,
         shared: &Shared,
-        requests: mpsc::Receiver<Request>,
+        requests: mpsc::Receiver<Work>,
         sender: EventLoopSender,
         notify: &impl Fn(Event),
     ) {
@@ -152,6 +163,45 @@ impl Prepared {
                             }
                             while let Some(end) = received.iter().position(|byte| *byte == b'\n') {
                                 let record: Vec<_> = received.drain(..=end).collect();
+                                if let Some((kind, id)) = std::str::from_utf8(&record)
+                                    .ok()
+                                    .and_then(|text| text.trim().split_once(' '))
+                                    .filter(|(kind, _)| *kind == "C" || *kind == "E")
+                                    .and_then(|(kind, id)| {
+                                        id.parse::<u64>().ok().map(|id| (kind, id))
+                                    })
+                                {
+                                    let request = {
+                                        let mut state = shared.state.lock().unwrap();
+                                        if state
+                                            .completion
+                                            .as_ref()
+                                            .is_some_and(|request| request.id == id)
+                                        {
+                                            state.completion.take()
+                                        } else {
+                                            None
+                                        }
+                                    };
+                                    if let Some(request) = request {
+                                        let result = if kind == "C"
+                                            && shared.prompt() == Some(request.generation)
+                                        {
+                                            read_candidates(
+                                                &self.root.join(format!("candidates-{id}")),
+                                            )
+                                            .map_err(|error| error.to_string())
+                                        } else {
+                                            Err("The shell prompt changed during completion".into())
+                                        };
+                                        notify(Event::Completed { request, result });
+                                    }
+                                    let _ =
+                                        fs::remove_file(self.root.join(format!("complete-{id}")));
+                                    let _ =
+                                        fs::remove_file(self.root.join(format!("candidates-{id}")));
+                                    continue;
+                                }
                                 if process_record(shared, &record, notify)
                                     && let Some(path) = pending_file.take()
                                 {
@@ -165,7 +215,30 @@ impl Prepared {
                     }
                 }
             }
-            while let Ok(request) = requests.try_recv() {
+            while let Ok(work) = requests.try_recv() {
+                let request = match work {
+                    Work::Submit(request) => request,
+                    Work::Complete(request) => {
+                        if let Err(error) =
+                            self.queue_completion(shared, stream.as_mut(), &sender, &request)
+                        {
+                            let mut state = shared.state.lock().unwrap();
+                            if state
+                                .completion
+                                .as_ref()
+                                .is_some_and(|pending| pending.id == request.id)
+                            {
+                                state.completion = None;
+                            }
+                            drop(state);
+                            notify(Event::Completed {
+                                request,
+                                result: Err(error.to_string()),
+                            });
+                        }
+                        continue;
+                    }
+                };
                 let result = self.queue(shared, stream.as_mut(), &sender, &request);
                 match result {
                     Ok(path) => pending_file = Some(path),
@@ -190,6 +263,58 @@ impl Prepared {
             }
             thread::sleep(Duration::from_millis(10));
         }
+    }
+
+    fn queue_completion(
+        &self,
+        shared: &Shared,
+        socket: Option<&mut UnixStream>,
+        sender: &EventLoopSender,
+        request: &CompletionRequest,
+    ) -> io::Result<()> {
+        let input = self.root.join(format!("complete-{}", request.id));
+        let result = (|| {
+            let mut file = OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(&input)?;
+            let characters = request.buffer[..request.caret].chars().count();
+            writeln!(file, "{characters}")?;
+            file.write_all(request.buffer.as_bytes())?;
+            file.write_all(&[0])?;
+            let state = shared.state.lock().unwrap();
+            if state.prompt != Some(request.generation)
+                || state.inflight.is_some()
+                || !state
+                    .completion
+                    .as_ref()
+                    .is_some_and(|pending| pending.id == request.id)
+                || shared.stopped.load(Ordering::Acquire)
+                || !shared.foreground()
+            {
+                return Err(io::Error::other(
+                    "The shell is no longer ready for completion",
+                ));
+            }
+            let socket =
+                socket.ok_or_else(|| io::Error::other("Shell input channel is unavailable"))?;
+            let record = format!("C {} {}\n", request.generation, request.id);
+            match socket.write(record.as_bytes()) {
+                Ok(size) if size == record.len() => {}
+                _ => {
+                    let _ = socket.shutdown(std::net::Shutdown::Both);
+                    return Err(io::Error::other("Could not queue completion"));
+                }
+            }
+            sender
+                .send(Msg::Input(self.wake.as_bytes().to_vec().into()))
+                .map_err(|_| io::Error::other("PTY closed during completion"))
+        })();
+        if result.is_err() {
+            let _ = fs::remove_file(input);
+        }
+        result
     }
 
     fn queue(
@@ -259,6 +384,7 @@ struct State {
     prompt: Option<u64>,
     inflight: Option<u64>,
     cancelled: bool,
+    completion: Option<CompletionRequest>,
 }
 struct Shared {
     master: File,
@@ -283,6 +409,10 @@ impl Shared {
         }
     }
 }
+enum Work {
+    Submit(Request),
+    Complete(CompletionRequest),
+}
 struct Request {
     generation: u64,
     draft: String,
@@ -290,7 +420,7 @@ struct Request {
 #[derive(Clone)]
 pub(super) struct Handle {
     shared: Arc<Shared>,
-    requests: mpsc::Sender<Request>,
+    requests: mpsc::Sender<Work>,
 }
 impl Handle {
     pub fn prompt(&self) -> Option<u64> {
@@ -304,6 +434,23 @@ impl Handle {
     pub fn stop(&self) {
         self.shared.stopped.store(true, Ordering::Release);
     }
+    pub fn complete(&self, request: CompletionRequest) -> Result<(), String> {
+        if !request.valid() {
+            return Err("Completion requires a valid UTF-8 caret and text without NUL".into());
+        }
+        if self.shared.prompt() != Some(request.generation) {
+            return Err("The shell is no longer ready for completion".into());
+        }
+        let mut state = self.shared.state.lock().unwrap();
+        if state.prompt != Some(request.generation) || state.inflight.is_some() {
+            return Err("The shell prompt changed before completion".into());
+        }
+        state.completion = Some(request.clone());
+        self.requests
+            .send(Work::Complete(request))
+            .map_err(|_| "Shell input worker stopped".into())
+    }
+
     pub fn submit(&self, generation: u64, draft: String) -> Result<(), String> {
         if draft.contains('\0') {
             return Err("Commands cannot contain NUL characters".into());
@@ -318,7 +465,11 @@ impl Handle {
         state.inflight = Some(generation);
         state.cancelled = false;
         state.prompt = None;
-        if self.requests.send(Request { generation, draft }).is_err() {
+        if self
+            .requests
+            .send(Work::Submit(Request { generation, draft }))
+            .is_err()
+        {
             state.inflight = None;
             return Err("Shell input worker stopped".into());
         }
@@ -385,4 +536,62 @@ fn trusted_peer(socket: &UnixStream, pid: i32) -> bool {
     // SAFETY: a successful SO_PEERCRED call initialized the complete ucred.
     let peer = unsafe { peer.assume_init() };
     peer.pid == pid && peer.uid == unsafe { libc::getuid() }
+}
+
+fn read_candidates(
+    path: &std::path::Path,
+    request: &CompletionRequest,
+) -> io::Result<Vec<Candidate>> {
+    let file = File::open(path)?;
+    let mut bytes = Vec::new();
+    file.take(4 * 1024 * 1024 + 1).read_to_end(&mut bytes)?;
+    if bytes.len() > 4 * 1024 * 1024 {
+        return Err(io::Error::other(
+            "Completion result exceeded the size limit",
+        ));
+    }
+    let mut fields = bytes.split(|byte| *byte == 0);
+    let mut candidates = Vec::new();
+    while let Some(caret) = fields.next().filter(|field| !field.is_empty()) {
+        let buffer = fields
+            .next()
+            .ok_or_else(|| io::Error::other("Incomplete completion result"))?;
+        let mut buffer = String::from_utf8(buffer.to_vec()).map_err(io::Error::other)?;
+        let character_caret = std::str::from_utf8(caret)
+            .map_err(io::Error::other)?
+            .parse::<usize>()
+            .map_err(io::Error::other)?;
+        if character_caret > buffer.chars().count() {
+            return Err(io::Error::other("Invalid completion caret"));
+        }
+        let mut caret = buffer
+            .char_indices()
+            .nth(character_caret)
+            .map_or(buffer.len(), |(offset, _)| offset);
+        // ZLE can insert an auto-removable space before an existing space.
+        // The app keeps a snapshot rather than ZLE's removable-suffix state.
+        let suffix = &request.buffer[request.caret..];
+        if suffix.starts_with(' ')
+            && buffer.get(caret..) == Some(suffix)
+            && buffer[..caret].ends_with(' ')
+        {
+            buffer.remove(caret - 1);
+            caret -= 1;
+        }
+        let label = buffer.clone();
+        if !candidates
+            .iter()
+            .any(|candidate: &Candidate| candidate.buffer == buffer && candidate.caret == caret)
+        {
+            candidates.push(Candidate {
+                label,
+                buffer,
+                caret,
+            });
+        }
+        if candidates.len() == 128 {
+            break;
+        }
+    }
+    Ok(candidates)
 }

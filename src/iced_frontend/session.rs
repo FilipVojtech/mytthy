@@ -11,7 +11,10 @@ use alacritty_terminal::{
     tty::{self, Options, Shell},
 };
 use iced::futures::channel::mpsc;
-use mytthy::session::resolve_shell_executable;
+use mytthy::{
+    completion::{Candidate, Request},
+    session::resolve_shell_executable,
+};
 use std::io;
 use std::sync::{
     Arc, OnceLock,
@@ -58,6 +61,10 @@ impl Dimensions for GridSize {
 pub(super) enum Update {
     Started,
     PromptChanged,
+    Completed {
+        request: Request,
+        result: Result<Vec<Candidate>, String>,
+    },
     Submitted {
         generation: u64,
         result: Result<(), String>,
@@ -172,6 +179,17 @@ impl Session {
             return None;
         }
         self.control.adapter.get()?.prompt()
+    }
+
+    pub fn complete(&self, request: Request) -> Result<(), String> {
+        if self.control.closing.load(Ordering::Acquire) {
+            return Err("The terminal session is closing".into());
+        }
+        self.control
+            .adapter
+            .get()
+            .ok_or_else(|| "This shell has no completion adapter".to_string())?
+            .complete(request)
     }
 
     pub fn submit(&self, generation: u64, draft: String) -> Result<(), String> {
@@ -297,6 +315,9 @@ fn run(terminal: Terminal, listener: Listener, size: GridSize) -> io::Result<()>
         match prepared.start(master, pid, control.sender.clone(), move |event| {
             let update = match event {
                 shell_adapter::Event::Changed => Update::PromptChanged,
+                shell_adapter::Event::Completed { request, result } => {
+                    Update::Completed { request, result }
+                }
                 shell_adapter::Event::Submitted { generation, result } => {
                     Update::Submitted { generation, result }
                 }
