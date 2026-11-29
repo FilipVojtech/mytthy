@@ -249,6 +249,7 @@ pub(super) fn view<'a>(
             .take(7)
             .map(|(index, candidate)| {
                 button(text(&candidate.label))
+                    .width(Length::Fill)
                     .on_press(Message::CompletionChoose(index))
                     .style(if index == menu.selected {
                         button::primary
@@ -257,7 +258,11 @@ pub(super) fn view<'a>(
                     })
                     .into()
             });
-        panel = panel.push(scrollable(column(entries).spacing(2)).height(Length::Fixed(140.0)));
+        panel = panel.push(
+            scrollable(column(entries).spacing(2).width(Length::Fill))
+                .width(Length::Fill)
+                .height(Length::Fixed(140.0)),
+        );
     }
     if editor.completion_request.is_some() && ready_now {
         panel = panel.push(text("Finding completions…"));
