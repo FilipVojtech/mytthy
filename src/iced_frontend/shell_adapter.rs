@@ -189,6 +189,7 @@ impl Prepared {
                                         {
                                             read_candidates(
                                                 &self.root.join(format!("candidates-{id}")),
+                                                &request,
                                             )
                                             .map_err(|error| error.to_string())
                                         } else {
