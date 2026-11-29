@@ -4,8 +4,8 @@ Build a responsive terminal emulator with graphical settings and familiar mouse 
 
 ## Current work
 
-- [MYT-BUG-001](tasks/MYT-BUG-001-fix-empty-input-completion.md) · Reproduce empty completion and fix isolation/recovery.
-- [MYT-BUG-002](tasks/MYT-BUG-002-prevent-status-message-layout-jumps.md) · Measure status geometry, then stabilize feedback with the same frontend owner.
+- [MYT-BUG-001](tasks/MYT-BUG-001-fix-empty-input-completion.md) · Checkpointed on codex/myt-bug-001-adapter; pending combined verification after usage reserve.
+- [MYT-BUG-002](tasks/MYT-BUG-002-prevent-status-message-layout-jumps.md) · Checkpointed on codex/myt-bugs-editor; pending native after-fix geometry verification after usage reserve.
 
 ## Functional requirements
 

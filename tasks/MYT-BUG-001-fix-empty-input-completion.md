@@ -101,7 +101,7 @@ User-provided screenshot evidence:
   Merge the correctness fix before BUG-002's shared-editor layout changes,
   then verify both together. Close this bug only after its own criteria pass.
 
-### Durable handoff
+### Initial scheduling handoff (superseded by execution checkpoint)
 
 - Checkpoint is scheduling only. Implementation has not started. Main checkout
   is /home/falcon/RustroverProjects/mytthy on dev at b6a4dd2. There are no
@@ -128,3 +128,56 @@ User-provided screenshot evidence:
   evidence/decisions/files/checks/failures/next steps, and defer another
   substantial batch. Checkpoint earlier if usage rises quickly. The 15%
   reserve is a coordination choice. Credit/reset actions require user intent.
+
+### Execution checkpoint
+
+- User authorized implementation. Frontend work is on codex/myt-bugs-editor
+  at /home/falcon/.codex/worktrees/myt-bugs-editor/mytthy. Adapter work is
+  on codex/myt-bug-001-adapter. Main dev includes the preserved reports at
+  9ff990b. One frontend owner controls command_editor.rs and mod.rs.
+- Minimal-Zsh native reproduction returned empty-draft suggestions inside the
+  app UI. The adapter worker independently reproduced the configured Oh My
+  Zsh failure with TERM=xterm-256color and a 24-by-80 PTY, identifying native
+  MENUSELECT activation blocking the reply. Its proposed fix scopes menu
+  selection off during collection and adds a five-second adapter deadline.
+- Existing Completed request/result API remains sufficient. No UI deadline
+  duplicate was added. Combined adapter integration and native verification
+  remain pending. The bug stays open.
+- Native baseline artifacts are /tmp/mytbugs-native/before.png, status.png,
+  empty.png and baseline.py/run.sh. These temporary artifacts may disappear
+  after reboot. The original tracked reporter screenshot is preserved.
+- Account five-hour usage reached 81% during implementation. Stop at this
+  safe checkpoint before another native suite. Next check usage, merge the
+  ready adapter branch preserving ancestry, run focused combined tests and
+  Clippy, then verify configured Oh My Zsh empty/whitespace/nonempty requests,
+  timeout/cancellation/retry, no leaked terminal text, and foreground input.
+
+
+### Coordinator capacity checkpoint
+
+- Implementation is checkpointed on codex/myt-bugs-editor at f70520d
+  (/home/falcon/.codex/worktrees/myt-bugs-editor/mytthy) and
+  codex/myt-bug-001-adapter at 0dfa759
+  (/home/falcon/.codex/worktrees/myt-bug-001-adapter/mytthy).
+  Both worktrees are retained for unfinished verification. Source fixes
+  have not been merged into dev; only report/scheduling/handoff changes are.
+- Adapter reproduction used configured Oh My Zsh, TERM=xterm-256color,
+  24x80 PTY. Empty completion hung before the fix. Locally suppressing
+  MENUSELECT/MENUMODE allowed empty, whitespace and git option requests.
+  The fix adds a five-second missing-reply error and ignores late replies.
+  Zsh syntax, diff checks, and both focused Rust adapter tests passed on
+  commit 0dfa759. Final native timeout/recovery checks remain pending.
+- Frontend baseline measured editor y548 to y408 on menu opening.
+  Stable feedback/footer layout regression passed at widths800/320 and
+  fonts16/32 with pending, submission, readiness, long error and menu states.
+- Account usage rose from66% through81% to90% in the five-hour window
+  (weekly14%). Work stops at this safe checkpoint under the agreed reserve
+  policy. No new substantial verification starts. Both bugs remain open.
+- Resume by checking get_usage_limits and working tree status. Merge adapter
+  branch into the editor branch preserving ancestry, resolve task note
+  overlap against dev, run focused adapter/layout checks and Clippy, then
+  native combined acceptance with configured Zsh/Oh My Zsh. Verify empty and
+  whitespace completion isolation, success/no-match/failure/cancel/timeout
+  recovery and subsequent requests, plus stable geometry at narrow/enlarged
+  layouts. Close each bug only after its acceptance passes. Then merge fixes
+  to dev and remove only completed job worktrees.

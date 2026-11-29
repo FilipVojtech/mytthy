@@ -85,7 +85,7 @@ the layout jump has not been independently reproduced.
   Run combined native Wayland checks after both fixes and close this bug
   only when its own acceptance criteria pass.
 
-### Durable handoff
+### Initial scheduling handoff (superseded by execution checkpoint)
 
 - Scheduling is complete; implementation and geometry reproduction are pending.
   The shared batch/workspace/usage handoff is recorded in MYT-BUG-001.
@@ -96,3 +96,54 @@ the layout jump has not been independently reproduced.
   enlarged fonts, focus, selection, and pointer targets on native Wayland.
 - Both bugs remain open. Preserve reporter edits and the original attachment;
   no tests beyond documentation diff checks have run for this bug batch.
+
+### Execution checkpoint
+
+- Native minimal-Zsh baseline reproduced editor motion when suggestions
+  appeared: editor top moved from y=548 to y=408 at the fixed 800-by-500
+  window. A no-match probe did not establish the reported status-only
+  transition, so that path still needs explicit native verification.
+- Scoped fix puts suggestions before the editor and reserves a feedback slot
+  below it at ceil(font_pixels * 2.5). Long feedback scrolls inside that slot.
+  The editor's own height and caret/selection state are preserved. No broader
+  editor replacement or dependencies were introduced.
+- The focused Iced layout regression passed at 800/320-pixel widths and
+  16/32-pixel fonts. Pending completion, submission, unknown readiness, a long
+  wrapped error, and a candidate list retained identical editor bounds and
+  draft/caret. cargo fmt passed. The baseline frontend tests passed before
+  the new regression was added. Final combined Clippy remains pending.
+- Fix and regression are saved in command_editor.rs on codex/myt-bugs-editor.
+  Native after-fix geometry, repeated single/multiline transitions, keyboard
+  focus, selection, and pointer targeting are still pending. Keep this bug
+  open until those acceptance checks pass. Resume with the shared BUG-001
+  checkpoint and the account-usage check.
+
+
+### Coordinator capacity checkpoint
+
+- Implementation is checkpointed on codex/myt-bugs-editor at f70520d
+  (/home/falcon/.codex/worktrees/myt-bugs-editor/mytthy) and
+  codex/myt-bug-001-adapter at 0dfa759
+  (/home/falcon/.codex/worktrees/myt-bug-001-adapter/mytthy).
+  Both worktrees are retained for unfinished verification. Source fixes
+  have not been merged into dev; only report/scheduling/handoff changes are.
+- Adapter reproduction used configured Oh My Zsh, TERM=xterm-256color,
+  24x80 PTY. Empty completion hung before the fix. Locally suppressing
+  MENUSELECT/MENUMODE allowed empty, whitespace and git option requests.
+  The fix adds a five-second missing-reply error and ignores late replies.
+  Zsh syntax, diff checks, and both focused Rust adapter tests passed on
+  commit 0dfa759. Final native timeout/recovery checks remain pending.
+- Frontend baseline measured editor y548 to y408 on menu opening.
+  Stable feedback/footer layout regression passed at widths800/320 and
+  fonts16/32 with pending, submission, readiness, long error and menu states.
+- Account usage rose from66% through81% to90% in the five-hour window
+  (weekly14%). Work stops at this safe checkpoint under the agreed reserve
+  policy. No new substantial verification starts. Both bugs remain open.
+- Resume by checking get_usage_limits and working tree status. Merge adapter
+  branch into the editor branch preserving ancestry, resolve task note
+  overlap against dev, run focused adapter/layout checks and Clippy, then
+  native combined acceptance with configured Zsh/Oh My Zsh. Verify empty and
+  whitespace completion isolation, success/no-match/failure/cancel/timeout
+  recovery and subsequent requests, plus stable geometry at narrow/enlarged
+  layouts. Close each bug only after its acceptance passes. Then merge fixes
+  to dev and remove only completed job worktrees.
