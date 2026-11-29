@@ -132,6 +132,9 @@ impl App {
     }
 
     fn open_tab(&mut self) -> Task<Message> {
+        for tab in &mut self.tabs {
+            tab.editor.dismiss_completion();
+        }
         if self.closing {
             return Task::none();
         }
@@ -225,6 +228,9 @@ impl App {
             }
             Message::Focused(focused) => self.focused = focused,
             Message::OpenSettings => {
+                for tab in &mut self.tabs {
+                    tab.editor.dismiss_completion();
+                }
                 self.settings_open = true;
             }
             Message::Settings(message) => return self.update_settings(message),
@@ -258,6 +264,9 @@ impl App {
             }
             Message::NewTab => return self.open_tab(),
             Message::Activate(id) => {
+                for tab in &mut self.tabs {
+                    tab.editor.dismiss_completion();
+                }
                 if self.tabs.iter().any(|tab| tab.id == id) {
                     self.active = Some(id);
                 }
@@ -267,6 +276,7 @@ impl App {
             Message::TerminalSelected(id) => {
                 if let Some(tab) = self.tabs.iter_mut().find(|tab| tab.id == id) {
                     tab.terminal_selection = true;
+                    tab.editor.dismiss_completion();
                 }
             }
             Message::Editor(id, message) => return self.update_editor(id, message),
@@ -304,6 +314,9 @@ impl App {
                                 (index + 1) % self.tabs.len()
                             };
                             self.active = Some(self.tabs[next].id);
+                            for tab in &mut self.tabs {
+                                tab.editor.dismiss_completion();
+                            }
                         }
                         return Task::none();
                     }
@@ -377,7 +390,24 @@ impl App {
                 tab.editor.perform(action);
                 return iced::widget::operation::focus("command-editor");
             }
+            command_editor::Message::Complete => {
+                let request = tab.editor.request_completion(generation);
+                if let Err(error) = session.complete(request.clone()) {
+                    tab.editor.receive_completion(request, Err(error));
+                }
+            }
+            command_editor::Message::CompletionNext(backwards) => {
+                tab.editor.navigate_completion(backwards)
+            }
+            command_editor::Message::CompletionAccept => {
+                tab.editor.accept_completion(generation, None)
+            }
+            command_editor::Message::CompletionChoose(index) => {
+                tab.editor.accept_completion(generation, Some(index))
+            }
+            command_editor::Message::CompletionDismiss => tab.editor.dismiss_completion(),
             command_editor::Message::Submit => {
+                tab.editor.dismiss_completion();
                 if let Some(draft) = tab.editor.draft.begin_submission(generation) {
                     if let Err(error) = session.submit(generation, draft) {
                         tab.editor.acknowledge(generation, Err(error));
@@ -402,6 +432,7 @@ impl App {
         let Some(session) = &tab.session else {
             return Task::none();
         };
+        tab.editor.dismiss_completion();
         let ready = session.prompt().is_some() && !tab.editor.draft.pending();
         let selection = if tab.terminal_selection {
             session.terminal.lock().selection_to_string()
@@ -493,7 +524,18 @@ impl App {
             }
             Update::Started => {}
             Update::Wakeup => session.wakeup_received(),
+            Update::Completed { request, result } => {
+                if self.active == Some(id)
+                    && !self.settings_open
+                    && session.prompt() == Some(request.generation)
+                {
+                    tab.editor.receive_completion(request, result);
+                } else {
+                    tab.editor.dismiss_completion();
+                }
+            }
             Update::PromptChanged => {
+                tab.editor.dismiss_completion();
                 if self.active == Some(id) && !self.settings_open && session.prompt().is_some() {
                     return iced::widget::operation::focus("command-editor");
                 }
