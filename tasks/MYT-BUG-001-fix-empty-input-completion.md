@@ -1,0 +1,130 @@
+# MYT-BUG-001 Fix empty-input completion
+
+## Description
+
+The user reports that requesting autocompletion with empty input inserts an
+exclamation point (`!`) into the console input, displays completion in the
+terminal input, and leaves the status “Finding completions…” visible indefinitely.
+
+Reported reproduction:
+
+1. Leave the command input empty at an idle shell prompt.
+2. Request autocompletion (Tab is the documented completion binding).
+3. Observe the inserted `!`, completion appearing in the terminal input, and
+   the persistent completion status.
+
+Expected behavior: completion stays within the app-owned editor interaction.
+Requesting suggestions does not alter the draft before a candidate is accepted,
+and the pending status clears when the request finishes, fails, or is cancelled.
+
+The exact shell configuration, frequency, and recovery behavior have not yet
+been established. This report has not been independently reproduced.
+
+User-provided screenshot evidence:
+
+![Empty-input completion showing terminal suggestions and a pending status](attachments/MYT-BUG-001-empty-input-completion.png)
+
+- The terminal prompt contains `!`, with a completion list rendered below it
+  in the terminal area; the first visible candidate is `!` and is highlighted.
+- The separate app-owned editor below the terminal area remains visibly empty.
+- “Finding completions...” remains visible at the bottom in the captured state.
+  The screenshot documents the visible state; the report establishes that
+  the status persists indefinitely.
+
+## Acceptance criteria
+
+- Request completion from an empty draft at a supported idle Zsh prompt. No
+  `!` or other unsolicited text is inserted into either input surface.
+- Present suggestions in the app-owned completion UI without leaking the
+  shell's completion interaction into the terminal input. Accepting a
+  candidate updates the intended draft without executing it; dismissal keeps
+  the draft empty.
+- Clear “Finding completions…” after success, no matches, failure, or
+  cancellation. A missing shell reply reaches a recoverable error state
+  within a documented bounded interval instead of leaving the status pending.
+- After completion or recovery, typing and a subsequent completion request
+  work normally. Preserve completion on nonempty input and foreground PTY
+  input routing.
+- Add focused regression coverage for the empty-input request and pending
+  state recovery, and verify the interaction on KDE Plasma Wayland with Zsh
+  and the configured Oh My Zsh environment.
+
+## Related requirements
+
+- FR-6 · App-owned command input and shell adapter handoff.
+- NFR-2 · Predictable, usable input behavior.
+- NFR-4 · Native Wayland verification.
+
+## Dev notes
+
+- Place under milestone 2, **Build the core terminal**, beside
+  [MYT-030](MYT-030-implement-command-completion.md): this affects the existing
+  completion implementation. Keep the completed task's historical checks;
+  track this newly reported case here.
+- Related work: [MYT-011](MYT-011-implement-click-to-position.md) owns the
+  editor/shell boundary; [MYT-016](MYT-016-verify-release-usability.md) can
+  include this scenario during release verification. No currently planned
+  task explicitly overhauls completion or resolves this report.
+- Possible solutions include refining completion UI and pending-state
+  handling, and correcting the empty-buffer interaction with native Zsh
+  completion. Investigate before choosing an approach; the cause of `!`
+  insertion is unconfirmed.
+- Relevant sources: `src/iced_frontend/command_editor.rs` owns the pending
+  status and suggestions; `src/iced_frontend/shell_adapter.rs` transports
+  requests and replies; `src/iced_frontend/zsh/integration.zsh` collects
+  native completion candidates. Check empty-buffer handling, shell buffer
+  restoration, reply delivery, and recovery when a reply never arrives.
+- Verification so far: reviewed the report, supplied screenshot, roadmap, MYT-030/MYT-011 task
+  records, and completion entry points. Fix implementation, regression tests,
+  and native reproduction remain outstanding.
+
+### Reporter consultation and scheduled work
+
+- Consulted Bug reporter chat `01a228fa-0383-7ed3-9426-5801ea2e48ea`.
+  Adopted its screenshot interpretation and distinction between the user's
+  persistence report and the single captured frame. Tab is the documented
+  binding, while the user's exact gesture is unconfirmed. Neither empty nor
+  whitespace behavior has been independently reproduced.
+- First job in the scheduled milestone 2 bug batch. Reproduce with the
+  configured Zsh/Oh My Zsh, capture keymap, frequency, and recovery behavior,
+  then inspect empty-buffer native completion, shell buffer restoration,
+  reply delivery, and missing-reply handling. Preserve the original screenshot.
+- One frontend owner controls command_editor.rs and mod.rs across both bugs.
+  An adapter worker may investigate shell_adapter.rs and Zsh hooks in an
+  isolated worktree after agreeing ownership and the recovery interface.
+- Adopt the reporter's local UI/state and shell-adapter investigation options.
+  Keep normal app-owned suggestions as the proposed empty-draft behavior.
+  Record the bounded recovery interval after reproduction. The acceptance
+  criteria are the verification target, not proof of a confirmed cause.
+- MYT-011 and MYT-030 identify the existing implementation. No reviewed planned
+  overhaul resolves this bug. MYT-016 is follow-up release verification.
+  Merge the correctness fix before BUG-002's shared-editor layout changes,
+  then verify both together. Close this bug only after its own criteria pass.
+
+### Durable handoff
+
+- Checkpoint is scheduling only. Implementation has not started. Main checkout
+  is /home/falcon/RustroverProjects/mytthy on dev at b6a4dd2. There are no
+  active bug worktrees or assigned implementation agents.
+- Working changes include reporter edits to AGENTS.md/PLAN.md, both untracked
+  bug task files, and tasks/attachments/MYT-BUG-001-empty-input-completion.png,
+  plus coordinator scheduling notes. Preserve these together. No commit was
+  created for this triage.
+- Evidence reviewed includes the user's report, screenshot, reporter handoff,
+  current completion/status code, and roadmap. git diff --check passed.
+  No application tests or native reproduction ran for these bugs.
+- Unresolved failures are unsolicited terminal completion/! insertion,
+  reported indefinite pending feedback, and reported layout jumps. Causes,
+  whitespace behavior, exact key gesture/keymap, and recovery remain unverified.
+- Next execution steps are to obtain implementation authorization, read the
+  current working changes, check account usage, create isolated job worktrees
+  that include the task records, assign one command-editor owner, reproduce
+  BUG-001 while measuring BUG-002 geometry, then follow the scheduled batch.
+  Set PLAN.md Current work when implementation actually begins.
+- Usage checkpoint reported 64% used in the five-hour window and 10% weekly.
+  Limits are shared account-wide and do not predict execution time. Before
+  substantial batches and at meaningful checkpoints, call get_usage_limits.
+  At 85% used in either window, finish the smallest safe checkpoint, save
+  evidence/decisions/files/checks/failures/next steps, and defer another
+  substantial batch. Checkpoint earlier if usage rises quickly. The 15%
+  reserve is a coordination choice. Credit/reset actions require user intent.

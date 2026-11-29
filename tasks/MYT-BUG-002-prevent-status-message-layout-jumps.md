@@ -1,0 +1,98 @@
+# MYT-BUG-002 Prevent status-message layout jumps
+
+## Description
+
+The user reports that showing or hiding a status message shifts the command
+input, making the UI jump during status transitions.
+
+Reported reproduction:
+
+1. Open the terminal with the app-owned command editor visible.
+2. Trigger an interaction that shows a status message, such as requesting
+   completion.
+3. Observe the input move as the message appears or disappears.
+
+Expected behavior: status visibility and text updates preserve the input's
+position and usable editing area at a fixed window size. Status feedback
+remains readable without disrupting typing or pointer targeting.
+
+The report follows [MYT-BUG-001](MYT-BUG-001-fix-empty-input-completion.md),
+whose screenshot shows the completion status below the editor. That still
+image establishes the layout, but does not demonstrate motion. The exact
+affected status messages and transition sequence remain to be verified;
+the layout jump has not been independently reproduced.
+
+## Acceptance criteria
+
+- At a fixed window size and font size, showing, updating, and hiding
+  completion status leaves the command editor's position and dimensions
+  unchanged.
+- Verify the same layout stability for submission, prompt-readiness, and
+  error feedback, including longer messages at a narrow window width.
+- Status transitions preserve the draft, caret, selection, focus, and
+  pointer hit targets. Feedback remains readable without covering editable
+  text or hiding necessary error details.
+- Verify repeated status transitions on KDE Plasma Wayland with both
+  single-line and multiline drafts, using the default and an enlarged font.
+  Record before/after geometry or a recording that demonstrates stability.
+
+## Related requirements
+
+- FR-6 · App-owned command input.
+- NFR-2 · Predictable, usable input behavior.
+- NFR-4 · Native Wayland verification.
+
+## Dev notes
+
+- Place under milestone 2, **Build the core terminal**: this refines the
+  existing editor layout from [MYT-011](MYT-011-implement-click-to-position.md)
+  and completion UI from [MYT-030](MYT-030-implement-command-completion.md).
+- `src/iced_frontend/command_editor.rs` conditionally appends completion,
+  submission, readiness, and error text below the editor. Inspect the parent
+  layout as well to establish how these height changes move the editor.
+  This is a likely investigation path, not a confirmed root cause.
+- Possible solutions include reserving stable space for feedback or placing
+  feedback in a stable UI region. Choose a layout that handles wrapping and
+  font changes without obscuring content.
+- MYT-BUG-001 concerns completion correctness and a stuck pending state;
+  this task concerns layout stability when status transitions occur normally.
+  The fixes can be coordinated, but resolving the stuck status alone does
+  not satisfy this task.
+- Reviewed the roadmap for a planned overhaul. No existing future task
+  explicitly replaces status layout. [MYT-016](MYT-016-verify-release-usability.md)
+  can verify the result during release checks; it is not an implementation
+  dependency.
+- Verification so far: reviewed the report, roadmap, and conditional status
+  layout. Implementation and native interaction checks remain outstanding.
+
+### Reporter consultation and scheduled work
+
+- Consulted Bug reporter chat `01a228fa-0383-7ed3-9426-5801ea2e48ea`.
+  Adopted the user's movement report and the reporter's caution that the
+  still screenshot proves layout, not motion. Submission, readiness, long
+  errors, and enlarged fonts are verification cases, not confirmed failures.
+- Capture editor bounds while reproducing BUG-001, then schedule the layout
+  fix after its correctness changes to avoid concurrent edits to
+  command_editor.rs/mod.rs. One frontend owner controls both files.
+  There is no hard functional dependency on BUG-001.
+- Evaluate reserved feedback space and a stable feedback region against
+  narrow widths, wrapping, font changes, focus, and pointer targets. Choose
+  after measuring geometry. Clearing a stuck status alone does not satisfy
+  this bug's acceptance criteria. A broader UI refinement remains an option
+  if the current layout cannot keep feedback readable and input stable.
+- No reviewed roadmap task overhauls the status area. MYT-011/MYT-030 are
+  completed implementation references; MYT-016 verifies the release result.
+  Run combined native Wayland checks after both fixes and close this bug
+  only when its own acceptance criteria pass.
+
+### Durable handoff
+
+- Scheduling is complete; implementation and geometry reproduction are pending.
+  The shared batch/workspace/usage handoff is recorded in MYT-BUG-001.
+  PLAN.md Current work correctly records no active roadmap task.
+- Next, measure the editor bounds across completion status transitions during
+  BUG-001 reproduction. After its correctness changes, the same frontend
+  owner chooses and implements stable feedback geometry, then checks wrapping,
+  enlarged fonts, focus, selection, and pointer targets on native Wayland.
+- Both bugs remain open. Preserve reporter edits and the original attachment;
+  no tests beyond documentation diff checks have run for this bug batch.
