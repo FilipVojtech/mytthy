@@ -189,6 +189,7 @@ impl Prepared {
                                         {
                                             read_candidates(
                                                 &self.root.join(format!("candidates-{id}")),
+                                                &request,
                                             )
                                             .map_err(|error| error.to_string())
                                         } else {
@@ -550,6 +551,10 @@ fn read_candidates(
             "Completion result exceeded the size limit",
         ));
     }
+    decode_candidates(&bytes, request)
+}
+
+fn decode_candidates(bytes: &[u8], request: &CompletionRequest) -> io::Result<Vec<Candidate>> {
     let mut fields = bytes.split(|byte| *byte == 0);
     let mut candidates = Vec::new();
     while let Some(caret) = fields.next().filter(|field| !field.is_empty()) {
@@ -594,4 +599,25 @@ fn read_candidates(
         }
     }
     Ok(candidates)
+}
+
+#[cfg(test)]
+mod completion_tests {
+    use super::*;
+
+    #[test]
+    fn native_character_carets_become_utf8_offsets_and_keep_suffix() {
+        let request = CompletionRequest {
+            id: 1,
+            generation: 2,
+            buffer: "echo café al suffix".into(),
+            caret: 13,
+        };
+        let candidates =
+            decode_candidates(b"16\0echo caf\xc3\xa9 alpha  suffix\0", &request).unwrap();
+        assert_eq!(candidates.len(), 1);
+        assert_eq!(candidates[0].buffer, "echo café alpha suffix");
+        assert_eq!(candidates[0].caret, "echo café alpha".len());
+        assert!(decode_candidates(b"999\0short\0", &request).is_err());
+    }
 }
