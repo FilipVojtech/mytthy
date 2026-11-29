@@ -101,7 +101,7 @@ User-provided screenshot evidence:
   Merge the correctness fix before BUG-002's shared-editor layout changes,
   then verify both together. Close this bug only after its own criteria pass.
 
-### Durable handoff
+### Initial scheduling handoff (superseded by execution checkpoint)
 
 - Checkpoint is scheduling only. Implementation has not started. Main checkout
   is /home/falcon/RustroverProjects/mytthy on dev at b6a4dd2. There are no
@@ -128,3 +128,26 @@ User-provided screenshot evidence:
   evidence/decisions/files/checks/failures/next steps, and defer another
   substantial batch. Checkpoint earlier if usage rises quickly. The 15%
   reserve is a coordination choice. Credit/reset actions require user intent.
+
+### Execution checkpoint
+
+- User authorized implementation. Frontend work is on codex/myt-bugs-editor
+  at /home/falcon/.codex/worktrees/myt-bugs-editor/mytthy. Adapter work is
+  on codex/myt-bug-001-adapter. Main dev includes the preserved reports at
+  9ff990b. One frontend owner controls command_editor.rs and mod.rs.
+- Minimal-Zsh native reproduction returned empty-draft suggestions inside the
+  app UI. The adapter worker independently reproduced the configured Oh My
+  Zsh failure with TERM=xterm-256color and a 24-by-80 PTY, identifying native
+  MENUSELECT activation blocking the reply. Its proposed fix scopes menu
+  selection off during collection and adds a five-second adapter deadline.
+- Existing Completed request/result API remains sufficient. No UI deadline
+  duplicate was added. Combined adapter integration and native verification
+  remain pending. The bug stays open.
+- Native baseline artifacts are /tmp/mytbugs-native/before.png, status.png,
+  empty.png and baseline.py/run.sh. These temporary artifacts may disappear
+  after reboot. The original tracked reporter screenshot is preserved.
+- Account five-hour usage reached 81% during implementation. Stop at this
+  safe checkpoint before another native suite. Next check usage, merge the
+  ready adapter branch preserving ancestry, run focused combined tests and
+  Clippy, then verify configured Oh My Zsh empty/whitespace/nonempty requests,
+  timeout/cancellation/retry, no leaked terminal text, and foreground input.
