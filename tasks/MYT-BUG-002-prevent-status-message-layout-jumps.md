@@ -20,7 +20,7 @@ The report follows [MYT-BUG-001](MYT-BUG-001-fix-empty-input-completion.md),
 whose screenshot shows the completion status below the editor. That still
 image establishes the layout, but does not demonstrate motion. The exact
 affected status messages and transition sequence remain to be verified;
-the layout jump has not been independently reproduced.
+independent reproduction and measured fixed geometry are recorded below.
 
 ## Acceptance criteria
 
@@ -41,6 +41,13 @@ the layout jump has not been independently reproduced.
 - FR-6 · App-owned command input.
 - NFR-2 · Predictable, usable input behavior.
 - NFR-4 · Native Wayland verification.
+
+## Conclusion
+
+The editor now keeps a stable position and size as suggestions and status
+feedback change. Suggestions precede a keyed editor widget, and a fixed,
+scrollable feedback region handles readiness and wrapped errors without
+recreating the input state. Focused layout and native Wayland checks passed.
 
 ## Dev notes
 
@@ -117,3 +124,28 @@ the layout jump has not been independently reproduced.
   focus, selection, and pointer targeting are still pending. Keep this bug
   open until those acceptance checks pass. Resume with the shared BUG-001
   checkpoint and the account-usage check.
+
+### Final combined verification
+
+- Reproduced the baseline menu transition moving the editor top from y548 to
+  y408 at an 800-by-500 window. After the fix, idle/menu bounds were y508..607.
+  Native screenshots confirm the suggestions occupy space above the editor,
+  while feedback occupies its fixed slot below.
+- A private KWin run resized the window to 340-by-620 and applied 24-point
+  terminal/editor font. The enlarged multiline editor had identical measured
+  borders y460..619 through idle, completion result/menu, dismissal, pending,
+  lost readiness, wrapped timeout error, and subsequent editable text. Its full
+  draft copied unchanged after transitions. Captures are under
+  /tmp/mytbugs-native/narrow-*.png and geometry.log.
+- The narrow error capture visibly displays readiness plus the wrapped timeout
+  reason and recovery instruction without covering editable text. Longer errors
+  scroll inside the fixed footer. Actual keyboard focus, selection, caret, and
+  pointer target checks passed on the final keyed layout after menu transitions.
+- The meaningful layout regression covers 800/320-pixel widths and 16/32-pixel
+  fonts with pending completion, submission, readiness, long error, and menu
+  states. Editor bounds, draft, and caret remain equal. All-target Clippy and
+  formatting pass. Native submission status is short-lived; its geometry is
+  covered directly by the renderer layout regression rather than timing capture.
+- Editor children are keyed so inserting/removing suggestions preserves the
+  native input widget's focus and drag state. This closes the shared-layout
+  concern without changing shell input policy or introducing dependencies.

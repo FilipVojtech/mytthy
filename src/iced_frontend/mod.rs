@@ -527,7 +527,7 @@ impl App {
             Update::Completed { request, result } => {
                 if self.active == Some(id)
                     && !self.settings_open
-                    && session.prompt() == Some(request.generation)
+                    && (result.is_err() || session.prompt() == Some(request.generation))
                 {
                     tab.editor.receive_completion(request, result);
                 } else {
@@ -535,7 +535,19 @@ impl App {
                 }
             }
             Update::PromptChanged => {
-                tab.editor.dismiss_completion();
+                // A completer may temporarily own the PTY foreground group.
+                // Keep its request identity so timeout errors can still recover
+                // the UI, while hiding candidates until the prompt is confirmed.
+                tab.editor.completion = None;
+                if let Some(generation) = session.prompt()
+                    && tab
+                        .editor
+                        .completion_request
+                        .as_ref()
+                        .is_some_and(|request| request.generation != generation)
+                {
+                    tab.editor.dismiss_completion();
+                }
                 if self.active == Some(id) && !self.settings_open && session.prompt().is_some() {
                     return iced::widget::operation::focus("command-editor");
                 }

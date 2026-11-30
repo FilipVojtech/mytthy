@@ -239,7 +239,7 @@ pub(super) fn view<'a>(
     if !pending && ready_now {
         input = input.on_action(Message::Action);
     }
-    let mut panel = column![];
+    let mut panel = iced::widget::keyed_column([]);
     if ready_now && let Some(menu) = &editor.completion {
         let entries = menu
             .candidates
@@ -259,14 +259,15 @@ pub(super) fn view<'a>(
                     .into()
             });
         panel = panel.push(
+            0_u8,
             scrollable(column(entries).spacing(2).width(Length::Fill))
                 .width(Length::Fill)
                 .height(Length::Fixed(140.0)),
         );
     }
-    panel = panel.push(input);
+    panel = panel.push(1_u8, input);
     let mut feedback = column![];
-    if editor.completion_request.is_some() && ready_now {
+    if editor.completion_request.is_some() {
         feedback = feedback.push(text("Finding completions…"));
     }
     if pending {
@@ -280,6 +281,7 @@ pub(super) fn view<'a>(
     // Keep the editor anchored above one stable feedback region. Long errors
     // remain readable by scrolling without moving pointer targets or the caret.
     panel = panel.push(
+        2_u8,
         container(scrollable(feedback).width(Length::Fill))
             .height(Length::Fixed(feedback_height(font_size)))
             .width(Length::Fill),
@@ -305,6 +307,23 @@ mod tests {
             selection: None,
         });
         editor
+    }
+
+    #[test]
+    fn matching_error_recovers_pending_state_without_overwriting_a_new_request() {
+        let mut editor = editor_at("", 0);
+        let first = editor.request_completion(1);
+        editor.receive_completion(first.clone(), Err("Completion timed out".into()));
+        assert!(editor.completion_request.is_none());
+        assert_eq!(editor.error.as_deref(), Some("Completion timed out"));
+        assert_eq!(editor.draft.text(), "");
+        let second = editor.request_completion(1);
+        editor.receive_completion(first, Err("Old failure".into()));
+        assert_eq!(editor.completion_request.as_ref(), Some(&second));
+        assert!(editor.error.is_none());
+        editor.dismiss_completion();
+        editor.receive_completion(second, Err("Cancelled request failure".into()));
+        assert!(editor.error.is_none());
     }
 
     #[test]
