@@ -4,8 +4,7 @@ Build a responsive terminal emulator with graphical settings and familiar mouse 
 
 ## Current work
 
-- [MYT-BUG-001](tasks/MYT-BUG-001-fix-empty-input-completion.md) · Checkpointed on codex/myt-bug-001-adapter; pending combined verification after usage reserve.
-- [MYT-BUG-002](tasks/MYT-BUG-002-prevent-status-message-layout-jumps.md) · Checkpointed on codex/myt-bugs-editor; pending native after-fix geometry verification after usage reserve.
+No roadmap task is in progress.
 
 ## Functional requirements
 
@@ -59,8 +58,8 @@ The first release targets local terminal use on Fedora KDE Wayland. Each milesto
 - [x] [MYT-010 Implement context-sensitive Ctrl+C](tasks/MYT-010-implement-context-sensitive-ctrl-c.md)
 - [x] [MYT-011 Implement app-owned command input](tasks/MYT-011-implement-click-to-position.md)
 - [x] [MYT-030 Implement command completion](tasks/MYT-030-implement-command-completion.md)
-- [ ] [MYT-BUG-001 Fix empty-input completion](tasks/MYT-BUG-001-fix-empty-input-completion.md)
-- [ ] [MYT-BUG-002 Prevent status-message layout jumps](tasks/MYT-BUG-002-prevent-status-message-layout-jumps.md)
+- [x] [MYT-BUG-001 Fix empty-input completion](tasks/MYT-BUG-001-fix-empty-input-completion.md)
+- [x] [MYT-BUG-002 Prevent status-message layout jumps](tasks/MYT-BUG-002-prevent-status-message-layout-jumps.md)
 - [x] [MYT-012 Add independent terminal tabs](tasks/MYT-012-add-independent-terminal-tabs.md)
 - [x] [MYT-013 Build graphical settings](tasks/MYT-013-build-graphical-settings.md)
 

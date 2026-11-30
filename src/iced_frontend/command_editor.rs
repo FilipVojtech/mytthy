@@ -1,7 +1,7 @@
 use iced::{
     Element, Font, Length,
     keyboard::{Key, key::Named},
-    widget::{button, column, scrollable, text, text_editor},
+    widget::{button, column, container, scrollable, text, text_editor},
 };
 use mytthy::{
     command_input::CommandDraft,
@@ -239,7 +239,7 @@ pub(super) fn view<'a>(
     if !pending && ready_now {
         input = input.on_action(Message::Action);
     }
-    let mut panel = column![input];
+    let mut panel = iced::widget::keyed_column([]);
     if ready_now && let Some(menu) = &editor.completion {
         let entries = menu
             .candidates
@@ -259,23 +259,38 @@ pub(super) fn view<'a>(
                     .into()
             });
         panel = panel.push(
+            0_u8,
             scrollable(column(entries).spacing(2).width(Length::Fill))
                 .width(Length::Fill)
                 .height(Length::Fixed(140.0)),
         );
     }
-    if editor.completion_request.is_some() && ready_now {
-        panel = panel.push(text("Finding completions…"));
+    panel = panel.push(1_u8, input);
+    let mut feedback = column![];
+    if editor.completion_request.is_some() {
+        feedback = feedback.push(text("Finding completions…"));
     }
     if pending {
-        panel = panel.push(text("Submitting…"));
+        feedback = feedback.push(text("Submitting…"));
     } else if !ready_now {
-        panel = panel.push(text("Draft retained until the shell prompt is ready."));
+        feedback = feedback.push(text("Draft retained until the shell prompt is ready."));
     }
     if let Some(error) = &editor.error {
-        panel = panel.push(text(error));
+        feedback = feedback.push(text(error));
     }
+    // Keep the editor anchored above one stable feedback region. Long errors
+    // remain readable by scrolling without moving pointer targets or the caret.
+    panel = panel.push(
+        2_u8,
+        container(scrollable(feedback).width(Length::Fill))
+            .height(Length::Fixed(feedback_height(font_size)))
+            .width(Length::Fill),
+    );
     panel.into()
+}
+
+fn feedback_height(font_size: f32) -> f32 {
+    (font_size * 2.5).ceil()
 }
 
 #[cfg(test)]
@@ -292,6 +307,80 @@ mod tests {
             selection: None,
         });
         editor
+    }
+
+    #[test]
+    fn matching_error_recovers_pending_state_without_overwriting_a_new_request() {
+        let mut editor = editor_at("", 0);
+        let first = editor.request_completion(1);
+        editor.receive_completion(first.clone(), Err("Completion timed out".into()));
+        assert!(editor.completion_request.is_none());
+        assert_eq!(editor.error.as_deref(), Some("Completion timed out"));
+        assert_eq!(editor.draft.text(), "");
+        let second = editor.request_completion(1);
+        editor.receive_completion(first, Err("Old failure".into()));
+        assert_eq!(editor.completion_request.as_ref(), Some(&second));
+        assert!(editor.error.is_none());
+        editor.dismiss_completion();
+        editor.receive_completion(second, Err("Cancelled request failure".into()));
+        assert!(editor.error.is_none());
+    }
+
+    #[test]
+    fn feedback_and_completion_keep_editor_geometry_stable() {
+        use iced::{
+            Pixels, Renderer, Size,
+            advanced::{layout, widget::Tree},
+            widget::{Space, column},
+        };
+        for (width, font_size) in [(800.0, 16.0), (320.0, 16.0), (800.0, 32.0), (320.0, 32.0)] {
+            let renderer = Renderer::new(Font::MONOSPACE, Pixels(font_size));
+            let mut editor = editor_at("first line\nsecond line", 3);
+            let draft = editor.draft.text().to_owned();
+            let caret = editor.caret();
+            let bounds = |editor: &Editor, ready| {
+                let has_menu = editor.completion.is_some() && ready;
+                let mut element: Element<'_, Message> = column![
+                    Space::new().height(Length::Fill),
+                    view(editor, font_size, false, move || ready)
+                ]
+                .into();
+                let mut tree = Tree::new(element.as_widget());
+                let limits = layout::Limits::new(Size::ZERO, Size::new(width, 600.0));
+                let node = element
+                    .as_widget_mut()
+                    .layout(&mut tree, &renderer, &limits);
+                let panel = &node.children()[1];
+                let input = &panel.children()[usize::from(has_menu)];
+                (panel.bounds().y + input.bounds().y, input.bounds().size())
+            };
+            let baseline = bounds(&editor, true);
+            editor.request_completion(1);
+            assert_eq!(bounds(&editor, true), baseline);
+            editor.dismiss_completion();
+            editor.error = Some(
+                "A long failure message with actionable details that wraps at narrow widths. "
+                    .repeat(8),
+            );
+            assert_eq!(bounds(&editor, true), baseline);
+            assert_eq!(bounds(&editor, false), baseline);
+            editor.error = None;
+            editor.draft.begin_submission(1);
+            assert_eq!(bounds(&editor, true), baseline);
+            editor.draft.acknowledge(1, false);
+            let request = editor.request_completion(1);
+            editor.receive_completion(
+                request,
+                Ok(vec![Candidate {
+                    label: "candidate".into(),
+                    buffer: draft.clone(),
+                    caret,
+                }]),
+            );
+            assert_eq!(bounds(&editor, true), baseline);
+            assert_eq!(editor.draft.text(), draft);
+            assert_eq!(editor.caret(), caret);
+        }
     }
 
     #[test]

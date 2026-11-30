@@ -17,8 +17,10 @@ use std::{
         mpsc,
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
+
+const COMPLETION_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Clone)]
 pub(super) enum Event {
@@ -257,6 +259,19 @@ impl Prepared {
                     }
                 }
             }
+            let expired = shared
+                .state
+                .lock()
+                .unwrap()
+                .expired_completion(Instant::now());
+            if let Some(request) = expired {
+                let _ = fs::remove_file(self.root.join(format!("complete-{}", request.id)));
+                let _ = fs::remove_file(self.root.join(format!("candidates-{}", request.id)));
+                notify(Event::Completed {
+                    request,
+                    result: Err("Completion timed out after 5 seconds. Press Ctrl+C if the shell remains busy.".into()),
+                });
+            }
             let ready = shared.prompt();
             if ready != last_ready {
                 last_ready = ready;
@@ -386,6 +401,20 @@ struct State {
     inflight: Option<u64>,
     cancelled: bool,
     completion: Option<CompletionRequest>,
+    completion_deadline: Option<Instant>,
+}
+impl State {
+    fn expired_completion(&mut self, now: Instant) -> Option<CompletionRequest> {
+        if self
+            .completion_deadline
+            .is_some_and(|deadline| now >= deadline)
+        {
+            self.completion_deadline = None;
+            self.completion.take()
+        } else {
+            None
+        }
+    }
 }
 struct Shared {
     master: File,
@@ -447,6 +476,7 @@ impl Handle {
             return Err("The shell prompt changed before completion".into());
         }
         state.completion = Some(request.clone());
+        state.completion_deadline = Some(Instant::now() + COMPLETION_TIMEOUT);
         self.requests
             .send(Work::Complete(request))
             .map_err(|_| "Shell input worker stopped".into())
@@ -604,6 +634,38 @@ fn decode_candidates(bytes: &[u8], request: &CompletionRequest) -> io::Result<Ve
 #[cfg(test)]
 mod completion_tests {
     use super::*;
+
+    #[test]
+    fn missing_reply_expires_once_and_a_new_request_has_its_own_deadline() {
+        let now = Instant::now();
+        let request = CompletionRequest {
+            id: 1,
+            generation: 2,
+            buffer: String::new(),
+            caret: 0,
+        };
+        let mut state = State {
+            completion: Some(request.clone()),
+            completion_deadline: Some(now + COMPLETION_TIMEOUT),
+            ..State::default()
+        };
+        assert!(state.expired_completion(now).is_none());
+        assert_eq!(
+            state.expired_completion(now + COMPLETION_TIMEOUT),
+            Some(request.clone())
+        );
+        assert!(state.expired_completion(now + COMPLETION_TIMEOUT).is_none());
+        state.completion = Some(CompletionRequest { id: 2, ..request });
+        state.completion_deadline = Some(now + COMPLETION_TIMEOUT * 2);
+        assert!(state.expired_completion(now + COMPLETION_TIMEOUT).is_none());
+        assert_eq!(
+            state
+                .expired_completion(now + COMPLETION_TIMEOUT * 2)
+                .unwrap()
+                .id,
+            2
+        );
+    }
 
     #[test]
     fn native_character_carets_become_utf8_offsets_and_keep_suffix() {

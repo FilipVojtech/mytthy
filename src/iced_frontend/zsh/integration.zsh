@@ -75,6 +75,9 @@ _mytthy_completion_widget() {
   else
     compstate[old_list]=keep
   fi
+  # Native menu selection reads terminal keys and would block the control reply.
+  # Candidate navigation belongs to the app, while Zsh supplies inserted text.
+  unset MENUSELECT MENUMODE
   compstate[insert]="menu:$_mytthy_match_index"
   compstate[list]=''
 }
@@ -84,6 +87,7 @@ _mytthy_complete() {
   emulate -L zsh
   setopt localoptions completeinword
   local generation=$1 completion_id=$2 draft caret_position
+  local MENUSELECT MENUMODE
   local input_file=$_mytthy_shim/complete-$completion_id
   local output_file=$_mytthy_shim/candidates-$completion_id
   if [[ $generation != <-> || $completion_id != <-> ||

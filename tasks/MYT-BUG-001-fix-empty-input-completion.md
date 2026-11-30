@@ -17,8 +17,9 @@ Expected behavior: completion stays within the app-owned editor interaction.
 Requesting suggestions does not alter the draft before a candidate is accepted,
 and the pending status clears when the request finishes, fails, or is cancelled.
 
-The exact shell configuration, frequency, and recovery behavior have not yet
-been established. This report has not been independently reproduced.
+The original exact gesture and frequency remain unconfirmed. Independent
+reproduction with the configured Oh My Zsh environment established the native
+menu-selection failure described in Dev notes.
 
 User-provided screenshot evidence:
 
@@ -54,6 +55,14 @@ User-provided screenshot evidence:
 - FR-6 · App-owned command input and shell adapter handoff.
 - NFR-2 · Predictable, usable input behavior.
 - NFR-4 · Native Wayland verification.
+
+## Conclusion
+
+Empty and whitespace completion now remain inside the app-owned UI with the
+configured Zsh/Oh My Zsh environment. Native menu selection is scoped off during
+candidate collection. Missing replies produce a recoverable five-second error,
+and matching failures remain visible even while a completer temporarily owns
+the PTY foreground group. Focused recovery and native acceptance checks passed.
 
 ## Dev notes
 
@@ -152,8 +161,7 @@ User-provided screenshot evidence:
   Clippy, then verify configured Oh My Zsh empty/whitespace/nonempty requests,
   timeout/cancellation/retry, no leaked terminal text, and foreground input.
 
-
-### Coordinator capacity checkpoint
+### Historical coordinator capacity checkpoint
 
 - Implementation is checkpointed on codex/myt-bugs-editor at f70520d
   (/home/falcon/.codex/worktrees/myt-bugs-editor/mytthy) and
@@ -181,3 +189,32 @@ User-provided screenshot evidence:
   recovery and subsequent requests, plus stable geometry at narrow/enlarged
   layouts. Close each bug only after its acceptance passes. Then merge fixes
   to dev and remove only completed job worktrees.
+
+### Final combined verification
+
+- Merged adapter commit 0dfa759 with frontend geometry/recovery work. Native
+  configured Oh My Zsh, xterm-256color checks passed empty and whitespace
+  completion, dismissal without insertion, and subsequent git --ver completion.
+  The terminal prompt stayed free of native candidate menus and unsolicited !.
+- A slow completer exposed an additional UI failure: its external sleep changed
+  tcgetpgrp, so the frontend discarded the timeout result while readiness was
+  absent. The fix retains the pending request across transient readiness loss
+  and delivers only matching error replies. Candidate acceptance still requires
+  confirmed prompt generation; existing buffer/caret/request guards reject stale
+  results. Pending feedback now stays visible until success/failure/cancellation.
+- Native built-in and external six-second slow completers passed the five-second
+  timeout, unchanged draft, ignored late reply, cancellation, and a successful
+  subsequent completion request. Logs and captures are under
+  /tmp/mytbug001-recovery; these are disposable verification artifacts.
+- Four focused editor tests pass, including empty pending-error recovery,
+  stale/cancelled errors, generation/caret guards, and stable layout. All-target
+  Clippy with warnings denied, formatting, and diff checks pass. The adapter's
+  own two focused tests passed at its checkpoint. No dependencies were added.
+- Native focus/selection/pointer checks passed on the final keyed layout:
+  selecting git, opening/dismissing suggestions, copying it, and typing a
+  replacement retained the intended selection/caret. Clicking before d after
+  another completion transition inserted x into abcdefghij at the expected spot.
+- Final binary is /tmp/mytbugs-editor-target/debug/mytthy, SHA-256
+  274294da513b10d24a94b4b0f03b8094762062721cea40013f04066dd7f36177.
+  Completed source awaits coordinator merge into dev. The primary checkout and
+  reporter screenshot remain intact. Remove only completed job worktrees.
