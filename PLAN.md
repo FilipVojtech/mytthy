@@ -4,8 +4,7 @@ Build a responsive terminal emulator with graphical settings and familiar mouse 
 
 ## Current work
 
-- [MYT-016](tasks/MYT-016-verify-release-usability.md) · Batch 2: usability owner checking completion/input/geometry on the installed candidate.
-- [MYT-018](tasks/MYT-018-package-and-verify-first-release.md) · RPM preparation integrated; final installed gate waits for usability, performance and normal desktop verification.
+No roadmap task is in progress.
 
 ## Functional requirements
 
@@ -87,7 +86,9 @@ RPM verification (MYT-018). Integrate each completed batch into dev before the
 next; define file ownership before parallel dispatch. Full ownership, dependencies,
 verification, capacity policy and handoffs are in
 [MYT-018](tasks/MYT-018-package-and-verify-first-release.md#proposed-batches).
-Execution authorized on 2026-12-06. Each batch must pass its exit checks before downstream final verification.
+Execution authorized on 2026-12-06. Lifecycle is complete; usability and packaging
+checkpoints are integrated. Paused at the user's 5% remaining usage checkpoint.
+Finish MYT-016 before performance and final installed-release verification.
 
 **Exit criterion.** The RPM installs with application dependencies resolved
 automatically, every shipped feature passes native Fedora KDE Wayland checks,

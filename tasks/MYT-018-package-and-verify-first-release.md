@@ -295,3 +295,32 @@ Record concrete owner assignments at each batch checkpoint.
   changed. See `attachments/MYT-018-rpm-2026-12-06/final-installation.json`.
 - Completed packaging worktree was removed after ancestry verification, artifact
   preservation and usability-owner relocation to the primary wrapper path.
+
+### Capacity wrap-up · 2026-12-06
+
+- User's revised threshold reached: 95% five-hour / 15% weekly used. Stop new
+  verification batches and preserve current work; do not reset limits or spend
+  credits automatically. Current work is cleared for this pause.
+- MYT-014 complete; partial MYT-016 completion/recovery/foreground checks integrated.
+  MYT-015 not started. Finish remaining MYT-016 native acceptance before measuring
+  performance, then complete installed lifecycle/full shipped-feature checks and
+  a normal clean Fedora 45 KDE Wayland desktop installation with SELinux behavior.
+- Source-verified unsigned MIT candidate is preserved in primary `dist/private/`
+  with SHA256SUMS and manifest. Final package is installed in the temporary root,
+  with passing dnf consistency and file/digest integrity checks; this does not
+  satisfy normal desktop/SELinux verification. Signing and publication remain
+  separate release decisions; nothing was uploaded or tagged.
+- Completed lifecycle/packaging worktrees were cleaned after integration. Retain
+  the incomplete MYT-016 checkout and prior coordinator checkout. Temporary roots
+  and compiled helpers may disappear; tracked scripts, compact evidence and task
+  handoffs are authoritative. Recreate isolated tooling as documented on resume.
+
+- Final MYT-016 checkpoint 487982a is integrated: narrow/enlarged multiline
+  geometry passed no-match/pending/readiness/timeout transitions, with selection
+  and caret preservation. It did not establish the narrow suggestion-menu case;
+  broader native criteria remain open in MYT-016. All native sessions ended and
+  the retained usability worktree is clean. Before resuming there, merge current
+  dev into its branch so packaging, capacity policy and latest roadmap agree.
+- Final document-link and diff checks passed. No source fixes or lockfile changes
+  were needed; release preparation, MIT declaration, test tooling and evidence
+  are committed locally. No remote push/publication was performed.

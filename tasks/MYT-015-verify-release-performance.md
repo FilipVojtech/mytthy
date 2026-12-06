@@ -85,3 +85,16 @@ workloads. Investigate regressions and assess responsiveness under NFR-1.
   output; those historical values are context, not current release measurements.
 - No performance measurements or runtime checks ran during planning. Next owner
   must record results and unresolved concerns before requesting release signoff.
+
+### Execution handoff · 2026-12-06
+
+- Not started. MYT-014 passed and is integrated; MYT-016 has partial fresh
+  installed coverage but remaining acceptance blocks the performance batch.
+  User selected measurements plus responsiveness review and kept MYT-005 deferred.
+- Private default-build RPM and scripts are integrated under MYT-018. Its installed
+  executable matches the lifecycle-tested checksum; identify/freeze the final
+  candidate again after any remaining usability fixes.
+- Account reached 95% five-hour usage (5% remaining), the user's revised wrap-up
+  threshold. Next: finish MYT-016, check usage, reserve the reference environment
+  exclusively, then follow this task's comparable-endpoint protocol. No new
+  measurements, performance claims or thresholds were produced in this execution.
