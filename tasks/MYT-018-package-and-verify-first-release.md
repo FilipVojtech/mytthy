@@ -179,3 +179,19 @@ Record concrete owner assignments at each batch checkpoint.
 - Rootless Podman namespace creation failed; direct mapped-root user namespaces
   work. Investigate disposable dnf installroot verification instead of changing
   host packages. This is a tooling limitation, not installation acceptance.
+
+- Packaging environment checkpoint: downloaded/extracted rpm-build 6.1.0 under
+  `/tmp/mytthy-rpm-tools/root` without host installation; rpmbuild runs against
+  host RPM libraries. Created `/tmp/mytthy-cleanroot` with Fedora 45 base/shell
+  packages using mapped-root unshare and dnf. Initial base setup scriptlets failed
+  with SELinux exec-label EPERM (reported as interpreter status 127). Re-running
+  setup with `--setopt=tsflags=nocontexts` succeeded; `dnf check` then passed.
+  User-namespace tests cannot validate normal SELinux labelling. No Rust/Cargo,
+  libwayland-client or libxkbcommon is installed in that root. It is an isolated
+  runtime-dependency test environment, not yet a complete clean KDE desktop.
+- Dependency source review: default resolved winit features are Wayland-only,
+  iced_tiny_skia is selected, and the default Cargo tree has no x11-dl, GTK/VTE4
+  or wgpu packages. This complements, not replaces, final binary/runtime auditing.
+  Fonts are another runtime input to audit for the clean-root package.
+- Capacity checkpoint after setup: 33% five-hour / 5% weekly used. MYT-014
+  native harness reconstruction is in progress; no downstream gate is complete.
