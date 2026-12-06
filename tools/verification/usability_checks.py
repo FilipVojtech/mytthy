@@ -22,7 +22,7 @@ def draft(n):
 def clear(n,text=''):
     n.chord(29,30);n.chord(14)
     if text:
-        if text.isascii():n.type(text)
+        if text.isascii() and '\n' not in text:n.type(text)
         else:n.paste(text)
 
 

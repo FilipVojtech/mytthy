@@ -153,3 +153,31 @@ and stable editor geometry fixes. Preserve personal configuration and history.
   performance batch should start until remaining MYT-016 acceptance is settled.
   User revised wrap-up policy to five-hour 95% used (5% remaining); preserve a
   durable checkpoint before another substantial batch as that point approaches.
+
+### Bounded geometry checkpoint · 2026-12-06
+
+- After MYT-018 reinstalled the final source-verified RPM (same runtime checksum),
+  ran one bounded installed geometry scenario at 320x600 frame size, 24-point
+  font, and a multiline draft. Saved script `tools/verification/geometry_checks.py`
+  and [geometry evidence](attachments/MYT-016-native-2026-12-06/geometry/results.json).
+- Editor interior pixels stayed y381..538 (borders y380..539) through selection,
+  completion request/no-match feedback, pending external completion, readiness
+  loss and wrapped five-second timeout/error. Selection text `space` copied
+  unchanged before/after request/dismissal; typing replaced that selection at the
+  intended caret. The slow-request draft remained unchanged and editable after
+  readiness returned. Error text stayed readable inside the fixed footer.
+- Visual review showed this narrow selected-caret request returned no matches,
+  not a suggestion menu. Therefore this checkpoint establishes narrow/enlarged
+  no-match/pending/error geometry and keyboard selection/caret behavior, not
+  narrow suggestion-menu geometry. The screenshot/event labels were corrected
+  accordingly; do not infer menu coverage from a request alone.
+- Harness preparation corrected ASCII multiline input to paste rather than
+  submitting Enter, and used actual captured fill color (43,45,49) for pixel
+  bounds. These were test setup issues, not application defects. Prior Unicode
+  multiline tests already used paste and remain valid.
+- Still pending: narrow/enlarged suggestion-menu and pointer/drag geometry,
+  short-lived submission transition coverage on the installed artifact, plus the
+  broader FR/settings/shell/selection/history matrix listed in the previous
+  checkpoint. MYT-016 remains open. No new native cases or retries start after
+  the user's five-hour 95%-used wrap-up point. All native/root contexts ended;
+  work is durable and this clean job worktree can be retained for remaining checks.
