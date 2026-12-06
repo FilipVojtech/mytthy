@@ -121,9 +121,11 @@ Record concrete owner assignments at each batch checkpoint.
 
 - Check account usage before every substantial batch and at meaningful checkpoints;
   account limits are shared. Planning check was 13% five-hour / 2% weekly used.
-  Operational reserve: at 85% used in either window, finish the smallest safe
-  checkpoint and save handoff before another substantial batch; checkpoint earlier
-  if consumption rises quickly. This is a coordination policy, not a product target.
+  User updated the capacity policy during execution: begin wrapping up at 5%
+  remaining (95% used) in the five-hour window, replacing the earlier 85% reserve.
+  Save a durable checkpoint/results/next steps before reaching the limit, and
+  checkpoint earlier if consumption rises quickly. This is a coordination policy,
+  not a product target.
   Do not reset limits or spend credits automatically.
 - Save a durable checkpoint after reproduction, each verified/integrated batch,
   candidate freeze, and installed gate, plus before pausing for capacity/blockers.
@@ -239,3 +241,35 @@ Record concrete owner assignments at each batch checkpoint.
 - Remaining: source-verified locked build on integrated dev, installed native
   lifecycle/usability/performance matrix, normal supported-desktop/SELinux check,
   release/signing decisions and final release documentation. MYT-018 stays open.
+
+### Source-verified private RPM handoff · 2026-12-06
+
+- Recipe/default-build correction committed at 3521476 after merging integrated
+  lifecycle/MIT dev. The packaging script now uses `cargo build --locked --release
+  --bin mytthy`, matching the tested default feature set exactly; using an equivalent
+  explicit feature list can change Cargo artifact identity and is unnecessary.
+- Clean source revision: `3521476abe266bac5890742f3dadabffc0036234`.
+  Normal locked build passed, with no dirty source files. Binary remains
+  `4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13`.
+  The source-verified private RPM is
+  `dist/private/mytthy-0.1.0-0.1.preview.fc45.x86_64.rpm`, SHA256
+  `9372cf92c3570a7f55142df53b04c2d6e1cd7dfd02fd33dffe52b2c3fede4b5d`.
+  It is unsigned and marks release verification pending. Copy the ignored dist
+  output into the coordinator's durable checkout before removing this worktree.
+- Installed-root remove/reinstall checks passed. A synthetic settings file under
+  `/var/tmp/mytthy-eval-config/mytthy/settings.toml` retained its font setting and
+  unknown key unchanged, and the installed binary checksum remained identical.
+  `/tmp/mytthy-cleanroot` is available for coordinated native checks; do not mutate
+  its package set while another owner uses it. No installed native check ran here.
+- `run-installed.sh` is ready for the native harness as described above; pass
+  `/usr/bin/mytthy` and disposable HOME. The usability owner was informed that the
+  root is available. Package bytes/metadata differ from the earlier provisional RPM,
+  but the executable, recipe payload paths and runtime requirements match.
+- Durable source-verified manifest, requirements, ELF audit, packaging checksums,
+  and concise installation results are under
+  `tasks/attachments/MYT-018-rpm-2026-12-06/`. Full temporary bootstrap/build logs
+  remain under /tmp; the tracked summaries are the durable handoff.
+- User updated capacity policy to wrap up at 5% remaining in the five-hour window
+  (95% used), superseding the earlier 85% coordination reserve. Coordinator's latest
+  reported usage was 78% five-hour / 12% weekly. Final MYT-014/015/016 and installed
+  native/normal-desktop/SELinux gates remain tracked; MYT-018 is not closed.

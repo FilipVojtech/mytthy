@@ -1,0 +1,17 @@
+{
+  "environment": "Disposable Fedora 45 user-namespace installroot; not a full clean KDE desktop",
+  "initial_state": "No rust, cargo, libwayland-client or libxkbcommon",
+  "dnf_install": "pass; eight application runtime dependencies automatically installed",
+  "dnf_check": "pass",
+  "installed_binary_sha256": "4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13",
+  "remove_reinstall": "pass; synthetic settings with unknown key unchanged",
+  "wrapper_smoke": "pass; zsh, mapped UID 0, private ptmx/devpts, packaged MIT text",
+  "desktop_file_validation": "pass",
+  "python_syntax": "pass",
+  "provisional_repeat_packaging": "pass; identical RPM bytes for identical inputs",
+  "limitations": [
+    "SELinux labels disabled only in user-namespace root (tsflags=nocontexts)",
+    "No installed native session started by packaging agent",
+    "Normal supported desktop installation and native feature/performance gate pending"
+  ]
+}

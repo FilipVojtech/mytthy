@@ -1,0 +1,19 @@
+{
+  "version": "0.1.0",
+  "channel": "private-preview",
+  "project_license": "MIT",
+  "signed": false,
+  "source_revision": "3521476abe266bac5890742f3dadabffc0036234",
+  "source_dirty": false,
+  "binary_origin": "locked-cargo-build",
+  "binary_sha256": "4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13",
+  "cargo_lock_sha256": "d8b279871a58b7d892dd8b2d2b963914eb86f584f19f655b807ed2520d7c1c6f",
+  "target": "x86_64-unknown-linux-gnu",
+  "supported_environment": "Fedora 45 KDE Plasma Wayland x86_64",
+  "source_date_epoch": 1796586708,
+  "dependency_inventory_count": 168,
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "build_features": "default (iced-frontend), --bin mytthy",
+  "release_verification": "pending; see MYT-014/015/016/018"
+}
