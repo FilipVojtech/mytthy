@@ -3,3 +3,6 @@
 
 # RustRover project files
 /.idea/
+
+# Private package candidates and generated audits
+/dist/

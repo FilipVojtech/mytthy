@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=mytthy
+Comment=Native Wayland terminal (private preview)
+Exec=mytthy
+TryExec=mytthy
+Icon=mytthy
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;wayland;
+StartupNotify=true
