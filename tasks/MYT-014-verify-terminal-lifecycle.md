@@ -32,6 +32,14 @@ lifecycle defects without moving blocking shell or PTY work onto the UI thread.
 - FR-5, FR-6 · Interrupt and input behavior across lifecycle transitions.
 - NFR-1, NFR-2, NFR-4 · Responsive, usable native Wayland terminal.
 
+## Conclusion
+
+The integrated release candidate passed the fresh native KDE Wayland lifecycle
+matrix on the reference environment. Failure diagnostics, independent sessions,
+resize under output, pending work and resistant-shell shutdown behaved as expected.
+No production source change was needed. Durable verification tooling and evidence
+now support the remaining release batches; installed-package replay remains MYT-018.
+
 ## Dev notes
 
 ### Execution ownership and dependencies
@@ -76,3 +84,66 @@ lifecycle defects without moving blocking shell or PTY work onto the UI thread.
   harnesses are unavailable. This planning pass performed source/history review,
   not application tests or native runtime verification. Implementation has not
   started; all acceptance checks remain pending.
+
+### Execution results · 2026-12-06
+
+- Lifecycle owner: `lifecycle` agent, branch `codex/myt-014-lifecycle`, worktree
+  `/home/falcon/.codex/worktrees/myt-014-lifecycle/mytthy`; source baseline 03743c0.
+  The coordinator's later license/metadata change does not alter runtime source.
+- Built the unmodified default release with
+  `CARGO_TARGET_DIR=/tmp/mytthy-part3-target cargo build --locked --release`.
+  Binary SHA256: `4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13`.
+- Current reference software is Fedora 45 KDE Plasma Wayland, x86_64, KWin 6.8.4;
+  earlier Fedora 44/KWin 6.8.3 records are historical. The private virtual KWin
+  instance had no XWayland and no inherited host display/bus connection. Client
+  protocol excerpts establish Wayland registry/bindings. No personal account,
+  startup files, history or saved settings were changed.
+
+| Check | Fresh result |
+| --- | --- |
+| Missing, non-executable and non-UTF-8 account-shell paths | Actionable path/OS or encoding diagnostic, responsive error window and close. A failed new tab left the existing shell and input usable. |
+| PTY and worker startup faults | Process-local PTY-unlock ioctl EIO and supervisor pthread_create EAGAIN both showed actionable errors; windows closed without hanging. |
+| Shell/window/tab lifecycle | Normal shell exit, close during delayed account lookup (no shell started), active/background tab close, four-tab window close and three new-process cycles passed; tracked shells were cleaned. |
+| Running and resistant jobs | Closing with a foreground sleep cleaned shell/job. A shell ignoring SIGHUP exited through the existing grace-period/pidfd fallback. |
+| Pending submission/completion | Disposable delayed accept and slow completer produced visible Submitting/Finding completions states. Close cleaned shell and external fixture children. Pending background-tab close preserved the surviving tab's draft and subsequent submission. |
+| Output and resize | 240 lines/s output continued through PTY dimensions 22x81, 19x65, 15x31 and 28x92. A new tab remained usable. |
+| Settings/font under output | Native pointer interaction opened settings, saved 24 points and visibly enlarged output; PTY changed 22x81 to 11x40. Writer and shell were cleaned on window close. |
+
+- Commands and durable tooling:
+  `python3 tools/verification/build_helpers.py /tmp/mytthy-verification-helpers`;
+  `python3 tools/verification/lifecycle_checks.py /tmp/mytthy-part3-target/release/mytthy tasks/attachments/MYT-014-native-2026-12-06 --helpers /tmp/mytthy-verification-helpers`.
+  An additional targeted `--handoff-only` run saved surviving-tab evidence in the
+  `handoff/` subdirectory; the runner includes that case in future complete runs.
+- Existing focused checks passed: `cargo test --locked --bin mytthy` (12 tests),
+  and `cargo test --locked --no-default-features --lib session::tests` (2 tests),
+  both with the shared CARGO_TARGET_DIR above. Helper compilation, Python syntax
+  checks and `git diff --check` passed. No new dependency or lockfile change.
+- Evidence: [results](attachments/MYT-014-native-2026-12-06/results.json),
+  [pending submission](attachments/MYT-014-native-2026-12-06/pending-submission-before-close.png),
+  [pending completion](attachments/MYT-014-native-2026-12-06/pending-completion-before-close.png),
+  [saved settings](attachments/MYT-014-native-2026-12-06/font-settings-saved.png),
+  [enlarged output](attachments/MYT-014-native-2026-12-06/font-output-after.png),
+  and concise per-case diagnostic/Wayland logs alongside them. Screenshots of
+  pending states, launch errors, settings and enlarged output were visually reviewed.
+- Harness development initially exposed private-compositor renderer and synthetic
+  click timing problems; these were corrected in the test environment, not treated
+  as app failures. The added tab-handoff check also waits for a disposable ZLE
+  readiness marker before typing, rather than treating a shell PID as readiness.
+  Settings success is established by the saved configuration and
+  changed PTY dimensions in the advanced case, not by an unverified click request.
+- Failure coverage uses representative PTY allocation and supervisor startup paths;
+  arbitrary allocator failures, worker panics and pidfd-unavailability were not
+  separately injected. No such failure was observed. Native virtual-compositor
+  checks do not measure physical display latency; performance remains MYT-015.
+- Handoff: coordinator may integrate this branch and close MYT-014's milestone
+  entry. MYT-016 owns configured Oh My Zsh/full usability checks, MYT-015 performance,
+  and MYT-018 installed RPM replay. The controller supports arbitrary binary paths
+  and `fixture=False, wayland_debug=False` for unmodified artifact observations.
+  Keep test-only interposer/logging out of reported release performance numbers.
+
+- Coordinator integration checkpoint: merged 99b4d03 into dev at 70b65a4;
+  recorded closure at c02b8d6. Formatting, seven shared-library tests, all-target
+  Clippy with warnings denied, GUI-free library check and locked release rebuild
+  passed. The rebuild retained the same binary SHA256 above; the agent's 12
+  frontend tests remain applicable. Completed lifecycle worktree was removed
+  after ancestry verification and owner relocation to MYT-016.

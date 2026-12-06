@@ -1,0 +1,118 @@
+[
+  {
+    "event": "environment",
+    "os_release": "NAME=\"Fedora Linux\"\nVERSION=\"45 (KDE Plasma Desktop Edition)\"\nRELEASE_TYPE=stable\nID=fedora\nVERSION_ID=45\nVERSION_CODENAME=\"\"\nPRETTY_NAME=\"Fedora Linux 45 (KDE Plasma Desktop Edition)\"\nANSI_COLOR=\"0;38;2;60;110;180\"\nLOGO=fedora-logo-icon\nCPE_NAME=\"cpe:/o:fedoraproject:fedora:45\"\nDEFAULT_HOSTNAME=\"fedora\"\nHOME_URL=\"https://fedoraproject.org/\"\nDOCUMENTATION_URL=\"https://docs.fedoraproject.org/en-US/fedora/f45/\"\nSUPPORT_URL=\"https://ask.fedoraproject.org/\"\nBUG_REPORT_URL=\"https://bugzilla.redhat.com/\"\nREDHAT_BUGZILLA_PRODUCT=\"Fedora\"\nREDHAT_BUGZILLA_PRODUCT_VERSION=45\nREDHAT_SUPPORT_PRODUCT=\"Fedora\"\nREDHAT_SUPPORT_PRODUCT_VERSION=45\nSUPPORT_END=2027-12-08\nVARIANT=\"KDE Plasma Desktop Edition\"\nVARIANT_ID=kde\n",
+    "kwin": "kwin 6.8.4",
+    "backend": "private KWin virtual Wayland, no --xwayland and DISPLAY unset"
+  },
+  {
+    "event": "candidate",
+    "binary": "/tmp/mytthy-part3-target/release/mytthy",
+    "sha256": "4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13"
+  },
+  {
+    "event": "normal-shell-exit",
+    "result": "pass",
+    "worker_fixture_attempt": 10
+  },
+  {
+    "event": "missing-shell-failure",
+    "result": "pass",
+    "diagnostic": "Could not launch /no/such/mytthy-test-shell: Failed to spawn command '/no/such/mytthy-test-shell': No such file or directory (os error 2)"
+  },
+  {
+    "event": "nonexec-shell-failure",
+    "result": "pass",
+    "diagnostic": "Could not launch /tmp/mytthy-native-b71h7nrv/nonexec-shell: Failed to spawn command '/tmp/mytthy-native-b71h7nrv/nonexec-shell': Permission denied (os error 13)"
+  },
+  {
+    "event": "invalid-shell-failure",
+    "result": "pass",
+    "diagnostic": "Could not launch /tmp/mytthy-native-b71h7nrv/bad-\ufffd: shell path is not UTF-8"
+  },
+  {
+    "event": "pty-allocation-failure",
+    "result": "pass",
+    "diagnostic": "Could not launch /usr/bin/zsh: Input/output error (os error 5)",
+    "fixture": "TIOCSPTLCK ioctl returns EIO"
+  },
+  {
+    "event": "supervisor-start-failure",
+    "result": "pass",
+    "diagnostic": "Could not start the terminal worker: Resource temporarily unavailable (os error 11)",
+    "fixture": "pthread_create EAGAIN for observed supervisor attempt"
+  },
+  {
+    "event": "close-during-account-lookup",
+    "result": "pass",
+    "shell_never_started": true
+  },
+  {
+    "event": "foreground-close",
+    "result": "pass",
+    "shells_cleaned": 2,
+    "foreground_job_cleaned": true
+  },
+  {
+    "event": "resistant-shell-close",
+    "result": "pass",
+    "shells_cleaned": 1,
+    "foreground_job_cleaned": false
+  },
+  {
+    "event": "pending-submission-close",
+    "result": "pass",
+    "shells_cleaned": 2,
+    "foreground_job_cleaned": false
+  },
+  {
+    "event": "pending-completion-close",
+    "result": "pass",
+    "shells_cleaned": 2,
+    "foreground_job_cleaned": false
+  },
+  {
+    "event": "independent-tabs-and-window-close",
+    "result": "pass",
+    "created": 4,
+    "background_close": true,
+    "active_close": true
+  },
+  {
+    "event": "repeated-open-close",
+    "result": "pass",
+    "cycles": 3
+  },
+  {
+    "event": "sustained-output-resize-and-ui",
+    "result": "pass",
+    "pty_dimensions": [
+      "22 81",
+      "19 65",
+      "15 31",
+      "28 92"
+    ],
+    "new_tab_command": true,
+    "settings_requested": true,
+    "rate_lines_per_second": 240
+  },
+  {
+    "event": "launch-failure-isolation",
+    "result": "pass",
+    "other_tab_input": true
+  },
+  {
+    "event": "font-settings-during-output",
+    "result": "pass",
+    "saved_points": 24,
+    "pty_dimensions": [
+      "22 81",
+      "11 40"
+    ],
+    "tracked_children_cleaned": 2
+  },
+  {
+    "event": "matrix-complete",
+    "result": "pass"
+  }
+]
