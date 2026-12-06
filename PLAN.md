@@ -4,7 +4,7 @@ Build a responsive terminal emulator with graphical settings and familiar mouse 
 
 ## Current work
 
-- [MYT-014](tasks/MYT-014-verify-terminal-lifecycle.md) · Batch 1: lifecycle agent verifying current candidate in an isolated native KWin session.
+- [MYT-016](tasks/MYT-016-verify-release-usability.md) · Batch 2: usability owner preparing fresh completion/input/geometry regression checks.
 - [MYT-018](tasks/MYT-018-package-and-verify-first-release.md) · Packaging agent preparing private RPM recipe/dependency audit independently; final candidate waits for integrated lifecycle/usability checks.
 
 ## Functional requirements
@@ -76,7 +76,7 @@ reruns. MYT-016 carries fresh completion and geometry release checks.
 
 ### 3. Verify and release the first build
 
-- [ ] [MYT-014 Verify terminal lifecycle](tasks/MYT-014-verify-terminal-lifecycle.md)
+- [x] [MYT-014 Verify terminal lifecycle](tasks/MYT-014-verify-terminal-lifecycle.md)
 - [ ] [MYT-015 Verify release performance](tasks/MYT-015-verify-release-performance.md)
 - [ ] [MYT-016 Verify release usability](tasks/MYT-016-verify-release-usability.md)
 - [ ] [MYT-018 Package and verify first release](tasks/MYT-018-package-and-verify-first-release.md)
