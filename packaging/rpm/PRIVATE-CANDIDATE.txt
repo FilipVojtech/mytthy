@@ -1,0 +1,9 @@
+mytthy 0.1.0 private preview candidate
+
+mytthy is licensed under MIT; the project license text is included in this RPM.
+Keep this candidate private until release acceptance and publication are approved.
+
+The package is unsigned. Lifecycle, usability, performance and installed-release
+acceptance must be completed and reviewed before any public release decision.
+Third-party crate license metadata and available upstream license/notice texts
+are included separately. Their license expressions are retained in the inventory.

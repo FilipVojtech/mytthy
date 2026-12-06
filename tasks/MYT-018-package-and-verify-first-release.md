@@ -56,11 +56,11 @@ then verify the installed artifact on a clean supported desktop.
   audit and native feature verification before release. Splits and other Part 4
   features remain deferred; MYT-024 is additional Flatpak distribution after this
   release, not a prerequisite or a substitute for RPM acceptance.
-- Confirm before publication: supported Fedora release/architecture list (initial
-  verification environment is the reference Fedora KDE Wayland desktop), release
-  version/channel, artifact delivery location and signing policy. Cargo currently
-  says 0.1.0; this is not a publication decision. The coordinator can prepare a local
-  unsigned candidate while these choices remain open, clearly labelled for review.
+- Approved candidate: MIT-licensed Iced-only 0.1.0 preview for Fedora 45 KDE Plasma
+  Wayland x86_64. Prepare a downloadable RPM after release acceptance; the current
+  candidate remains private and unsigned. Signing policy and final artifact delivery
+  location still need a publication decision. The later MIT decision supersedes
+  the earlier private-while-license-undecided preflight notes below.
 
 ### Proposed batches
 
@@ -121,9 +121,11 @@ Record concrete owner assignments at each batch checkpoint.
 
 - Check account usage before every substantial batch and at meaningful checkpoints;
   account limits are shared. Planning check was 13% five-hour / 2% weekly used.
-  Operational reserve: at 85% used in either window, finish the smallest safe
-  checkpoint and save handoff before another substantial batch; checkpoint earlier
-  if consumption rises quickly. This is a coordination policy, not a product target.
+  User updated the capacity policy during execution: begin wrapping up at 5%
+  remaining (95% used) in the five-hour window, replacing the earlier 85% reserve.
+  Save a durable checkpoint/results/next steps before reaching the limit, and
+  checkpoint earlier if consumption rises quickly. This is a coordination policy,
+  not a product target.
   Do not reset limits or spend credits automatically.
 - Save a durable checkpoint after reproduction, each verified/integrated batch,
   candidate freeze, and installed gate, plus before pausing for capacity/blockers.
@@ -195,3 +197,79 @@ Record concrete owner assignments at each batch checkpoint.
   Fonts are another runtime input to audit for the clean-root package.
 - Capacity checkpoint after setup: 33% five-hour / 5% weekly used. MYT-014
   native harness reconstruction is in progress; no downstream gate is complete.
+
+### RPM preparation checkpoint · 2026-12-06
+
+- Packaging agent owns this task, README.md, packaging/rpm and the dist ignore rule
+  on codex/myt-018-rpm. Independent recipe/dependency preparation started early at
+  baseline 7e67830 while lifecycle native work continued; final integration and
+  installed acceptance still depend on the integrated lifecycle/usability candidate.
+  Merged coordinator MIT decision 1257a81 before building the MIT package.
+- Added `packaging/rpm/build_private_rpm.py` and spec, desktop launcher/SVG icon,
+  private-candidate notice and installed-root wrapper. Default build uses locked
+  Iced-only release compilation and preserves executable bytes through packaging.
+  The script records revision/dirty state, binary/Cargo.lock checksums, toolchain,
+  normalized archive times/ownership, Cargo features, ELF data, RPM requirements,
+  and 168 resolved dependency license inventories/text sets (including Iced's
+  workspace license where its subcrate archive omits a copy). MIT project text is
+  included. Original upstream license alternatives are retained in the inventory;
+  legacy Cargo slash alternatives are normalized to OR for RPM metadata.
+- Initial isolated rpmbuild attempts exposed missing helper paths, then absent
+  file-attribute macro loading. The builder now supports an extracted rpm-build
+  helper directory and refuses an RPM missing generated libc/libgcc ELF requirements.
+  Normal builders use the installed rpm-build helpers. Explicit runtime requirements
+  add libwayland-client/cursor, libxkbcommon, Noto sans/monospace variable fonts;
+  xkeyboard-config and font infrastructure resolve transitively through dnf.
+- Desktop-file validation and Python syntax compilation passed. Provisional package
+  built using the existing release executable, with source provenance explicitly
+  marked externally supplied/unverified. Repeating packaging with identical inputs
+  produced byte-identical RPMs. This checks packaging repeatability, not independent
+  Rust recompilation across machines. The final normal-build candidate is next.
+- dnf installation into `/tmp/mytthy-cleanroot` passed and automatically installed
+  eight runtime dependency packages. `dnf check` passed. No Rust/Cargo is installed.
+  Installed executable checksum matches the verified lifecycle candidate:
+  `4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13`.
+  Unsigned local package signature checking was skipped by dnf's local-package
+  policy, not disabled for repository dependencies. This installroot needed
+  `tsflags=nocontexts`; normal SELinux labelling/full clean desktop remain unverified.
+- `run-installed.sh` bwrap isolation passed a non-GUI Zsh/UID/devpts/license smoke
+  check using only the root's /usr, libraries/fonts, private /dev and /proc; /tmp is
+  shared for the private compositor socket/fixtures. It does not start a compositor.
+  Use `wrapper=[script, installroot]`, binary `/usr/bin/mytthy`, and disposable HOME
+  with the native harness. Host /usr is not mounted. The root is a synthetic user
+  environment; normal account-shell behavior still needs native installed checks.
+- Remaining: source-verified locked build on integrated dev, installed native
+  lifecycle/usability/performance matrix, normal supported-desktop/SELinux check,
+  release/signing decisions and final release documentation. MYT-018 stays open.
+
+### Source-verified private RPM handoff · 2026-12-06
+
+- Recipe/default-build correction committed at 3521476 after merging integrated
+  lifecycle/MIT dev. The packaging script now uses `cargo build --locked --release
+  --bin mytthy`, matching the tested default feature set exactly; using an equivalent
+  explicit feature list can change Cargo artifact identity and is unnecessary.
+- Clean source revision: `3521476abe266bac5890742f3dadabffc0036234`.
+  Normal locked build passed, with no dirty source files. Binary remains
+  `4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13`.
+  The source-verified private RPM is
+  `dist/private/mytthy-0.1.0-0.1.preview.fc45.x86_64.rpm`, SHA256
+  `9372cf92c3570a7f55142df53b04c2d6e1cd7dfd02fd33dffe52b2c3fede4b5d`.
+  It is unsigned and marks release verification pending. Copy the ignored dist
+  output into the coordinator's durable checkout before removing this worktree.
+- Installed-root remove/reinstall checks passed. A synthetic settings file under
+  `/var/tmp/mytthy-eval-config/mytthy/settings.toml` retained its font setting and
+  unknown key unchanged, and the installed binary checksum remained identical.
+  `/tmp/mytthy-cleanroot` is available for coordinated native checks; do not mutate
+  its package set while another owner uses it. No installed native check ran here.
+- `run-installed.sh` is ready for the native harness as described above; pass
+  `/usr/bin/mytthy` and disposable HOME. The usability owner was informed that the
+  root is available. Package bytes/metadata differ from the earlier provisional RPM,
+  but the executable, recipe payload paths and runtime requirements match.
+- Durable source-verified manifest, requirements, ELF audit, packaging checksums,
+  and concise installation results are under
+  `tasks/attachments/MYT-018-rpm-2026-12-06/`. Full temporary bootstrap/build logs
+  remain under /tmp; the tracked summaries are the durable handoff.
+- User updated capacity policy to wrap up at 5% remaining in the five-hour window
+  (95% used), superseding the earlier 85% coordination reserve. Coordinator's latest
+  reported usage was 78% five-hour / 12% weekly. Final MYT-014/015/016 and installed
+  native/normal-desktop/SELinux gates remain tracked; MYT-018 is not closed.
