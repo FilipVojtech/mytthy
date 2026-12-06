@@ -97,3 +97,59 @@ and stable editor geometry fixes. Preserve personal configuration and history.
   tracked reporter screenshot as original failure evidence only.
 - No application tests, fresh native checks or new bug reproduction ran during
   planning or these consultations. All release acceptance checks remain pending.
+
+### Partial installed execution checkpoint · 2026-12-06
+
+- Usability owner: `lifecycle` agent reassigned to `codex/myt-016-usability`,
+  worktree `/home/falcon/.codex/worktrees/myt-016-usability/mytthy`, baseline c02b8d6.
+  No production source, dependency or lockfile change. This task remains open.
+- Exercised `/usr/bin/mytthy` from the dnf-installed provisional preview RPM in
+  `/tmp/mytthy-cleanroot`, using its libraries/fonts and private devpts through the
+  packaging wrapper. Installed SHA256 equals the MYT-014/rebuilt default candidate:
+  `4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13`.
+  Source-verified package metadata replacement is coordinated by MYT-018; this
+  record proves the stated runtime bytes, not unverified package provenance.
+- Environment: reference Fedora 45 KDE Wayland, private KWin 6.8.4 with no XWayland.
+  Personal account/config/history remained unchanged. Reconstructed the configured
+  standard Oh My Zsh `robbyrussell` theme and `git` plugin from a copied OMZ tree,
+  disabling updates and isolating custom/cache/startup/history locations; did not
+  source the personal rc. Minimal Zsh was checked separately. Tab requested menus,
+  arrows selected candidates, Enter accepted, Escape dismissed/cancelled.
+
+| Fresh installed check | Result |
+| --- | --- |
+| Command/path/options | `mytth` menu navigated to `mytthy`; space/Unicode file accepted as `cat ./space\\ file-é.txt `; `git --ver` accepted as `git --version `. Acceptance retained an editable draft without executing. |
+| No matches | Visible "No completions found."; draft unchanged. Screenshot visually reviewed. |
+| Empty/whitespace | App-owned menus only, no unsolicited terminal input or leaked native menu; Escape retained empty/whitespace draft. Subsequent probe typing/copy passed. |
+| Timeout/recovery | External six-second completer displayed the five-second timeout/error while readiness was temporarily absent. Screenshot at about 5.35 seconds showed unchanged draft/error; after shell readiness returned, draft copy and subsequent git completion passed. Late result did not replace the retry. This is native observation, not a new numeric performance gate. |
+| Cancellation/retry | Builtin zselect slow completer allowed Escape cancellation while shell stayed foreground. Feedback cleared immediately in screenshot; after late completion, unchanged draft and subsequent git completion passed. |
+| Foreground PTY | Shell read received `typed-pasted` from real keyboard plus Wayland clipboard paste; Ctrl+C interrupted `sleep 30`, and a subsequent command wrote the expected result. |
+| Unicode/multiline and minimal shell | Unicode multiline draft round-tripped through native clipboard; caret edit retained the intended text. Separate minimal-Zsh git option completion passed. |
+| Default geometry | Visually reviewed menu/no-match/pending/timeout/cancel screenshots keep default editor borders at y508..607. This does not substitute for the remaining narrow/enlarged/focus matrix. |
+
+- Durable evidence: [partial run guide](attachments/MYT-016-native-2026-12-06/README.md),
+  per-run results/logs and screenshots beneath it. The guide explains two stopped
+  harness assertions (empty clipboard and foreground readiness) and the successful
+  focused reruns. No app defect was established; do not turn those assertions into
+  bug reports or claim the entire task passed.
+- Reusable runner: `tools/verification/usability_checks.py`. Invocation for the
+  next checkpoint (after preserving the installed root):
+  `python3 tools/verification/usability_checks.py /usr/bin/mytthy <evidence-dir> --helpers /tmp/mytthy-verification-helpers --wrapper /home/falcon/RustroverProjects/mytthy/packaging/rpm/run-installed.sh --installroot /tmp/mytthy-cleanroot --omz-source /home/falcon/.oh-my-zsh`.
+  `--recovery-only` skips previously checked command/path/options; `--after-empty`
+  also skips empty/whitespace cases. The runner now makes its own isolated OMZ copy.
+  Python syntax and diff checks passed; existing integrated Rust tests/Clippy were
+  already passing on these same runtime sources and were not redundantly rerun.
+- Remaining acceptance: fresh installed settings reset/persistence/relaunch and
+  error/unknown-key cases; changed account shell and unsupported-shell routing;
+  full output mouse drag/wrapped/scrollback selection/clipboard and FR-5 matrix
+  (including selected foreground and unknown state); plain/wrapped/Unicode pointer
+  caret/drag/history and suffix/non-end-caret completion; narrow/enlarged/multiline
+  stable geometry with focus/selection/pointer targets and submission/readiness
+  transitions. Reuse MYT-014 fresh lifecycle/font/tabs evidence explicitly, and
+  existing unit regressions where appropriate, without calling historical native
+  evidence fresh installed coverage.
+- Native/root reservation released; all test contexts ended. Coordinator can
+  replace package metadata and clean the completed packaging worktree. No
+  performance batch should start until remaining MYT-016 acceptance is settled.
+  User revised wrap-up policy to five-hour 95% used (5% remaining); preserve a
+  durable checkpoint before another substantial batch as that point approaches.
