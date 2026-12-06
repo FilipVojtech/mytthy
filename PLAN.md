@@ -4,7 +4,8 @@ Build a responsive terminal emulator with graphical settings and familiar mouse 
 
 ## Current work
 
-- [MYT-014](tasks/MYT-014-verify-terminal-lifecycle.md) · Batch 1: current-candidate lifecycle verification and failure handling.
+- [MYT-014](tasks/MYT-014-verify-terminal-lifecycle.md) · Batch 1: lifecycle agent verifying current candidate in an isolated native KWin session.
+- [MYT-018](tasks/MYT-018-package-and-verify-first-release.md) · Coordinator preflight: disposable Fedora installation environment; RPM implementation waits for Batch 1 integration.
 
 ## Functional requirements
 

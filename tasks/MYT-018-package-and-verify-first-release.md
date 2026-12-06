@@ -170,3 +170,12 @@ Record concrete owner assignments at each batch checkpoint.
   dev still has only this chat's five planning-file edits on e845c6e. Preserve
   them in the baseline before starting worker worktrees. Usage: 19% five-hour,
   3% weekly. Coordinator owns shared files and integration; MYT-014 starts first.
+
+- Release scope clarified during preflight: current reference desktop is Fedora
+  45 KDE Plasma Wayland x86_64 (older Fedora 44 records are historical). User
+  requested keeping the candidate private while deciding the project license.
+  Do not invent a project license, publish/upload the RPM, or treat provisional
+  package license metadata as a license grant. Signing also remains unresolved.
+- Rootless Podman namespace creation failed; direct mapped-root user namespaces
+  work. Investigate disposable dnf installroot verification instead of changing
+  host packages. This is a tooling limitation, not installation acceptance.
