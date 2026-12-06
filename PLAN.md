@@ -115,6 +115,7 @@ release scope/version/delivery/signing decisions before publication.
   resolved by dnf for the first release. MYT-024 remains additional Flatpak
   distribution in Part 4. Ship Iced only as a 0.1.0 preview RPM download for
   the verified reference environment initially; signing remains open.
+- The project uses the MIT license, selected by the user on 2026-12-06.
 - The user selected measurements plus responsiveness review for MYT-015;
   MYT-005 stays deferred. Any new numeric performance gate is a proposal until
   approved. Compare MYT-001 results only with comparable endpoints/instrumentation.
