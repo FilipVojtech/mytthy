@@ -4,7 +4,7 @@ Build a responsive terminal emulator with graphical settings and familiar mouse 
 
 ## Current work
 
-No roadmap task is in progress.
+- [MYT-014](tasks/MYT-014-verify-terminal-lifecycle.md) · Batch 1: current-candidate lifecycle verification and failure handling.
 
 ## Functional requirements
 
@@ -65,35 +65,13 @@ The first release targets local terminal use on Fedora KDE Wayland. Each milesto
 
 **Exit criterion.** The app runs locally and satisfies FR-1, FR-2, FR-3, FR-5, and FR-6.
 
-### Completed milestone 2 bug-fix batch
-
-MYT-BUG-001 and MYT-BUG-002 were verified and merged into `dev` at
-`af61d2a`. The 2026-12-06 coordination review confirmed both implementation
-tips (`0dfa759` adapter and `6e8d704` frontend) are ancestors of `dev`.
-Completed implementation worktrees are removed; the primary checkout and
-the previous coordinator checkout are retained.
-
-| Order | Job | Ownership and outcome |
-| --- | --- | --- |
-| 1 | Reproduce and choose scope | Configured Oh My Zsh reproduced blocked completion replies; native geometry captured suggestion-related editor movement. Reporter screenshot and persistence report were treated as separate evidence. |
-| 2 | Isolate completion and bound recovery | Adapter owner scoped native menu selection off and added a five-second deadline. Frontend owner retained matching errors across transient readiness loss. The existing completion request/result interface was preserved. |
-| 3 | Stabilize feedback layout | One frontend owner controlled command_editor.rs and mod.rs. Suggestions precede a keyed editor; a fixed, scrollable feedback region handles wrapping and enlarged fonts. |
-| 4 | Verify and integrate | Focused regressions, Clippy, formatting and native KDE Plasma Wayland checks passed as recorded in the bug tasks. Adapter ancestry was integrated before the combined frontend branch was merged into dev. |
-
-Consultation with Bug reporter chat `01a228fa-0383-7ed3-9426-5801ea2e48ea`
-informed reproduction, evidence distinctions, local fixes, UI refinements,
-and shared-file ownership. The 2026-12-06 read-only follow-up found no newer
-reports. Source review found no material correctness issue. Historical task
-checkpoints describe earlier states; the conclusions and final verification
-records govern closure.
-
-The native captures and harnesses formerly under `/tmp` are no longer
-available. This review reused the recorded passing checks and implementation
-handoff; it did not rerun runtime verification. Final bug notes do not explicitly
-enumerate fresh post-fix native path, no-match, or foreground-program results.
-Carry those spot checks into MYT-016 alongside the closed bug regressions.
-MYT-011/MYT-030 remain implementation references; no planned overhaul is a
-prerequisite or replacement for these fixes.
+**Part 2 handoff · 2026-12-06.** All core tasks and both bugs are complete.
+Bug merge `af61d2a`, adapter `0dfa759` and frontend `6e8d704` are ancestors of
+`dev` at `e845c6e`. Completed worker worktrees are removed; the clean retained
+coordinator checkout remains attached to its chat. Final verification records in
+the bug tasks supersede earlier open/unmerged checkpoints. Temporary native
+captures are unavailable; this handoff reviewed records/source without runtime
+reruns. MYT-016 carries fresh completion and geometry release checks.
 
 ### 3. Verify and release the first build
 
@@ -102,7 +80,18 @@ prerequisite or replacement for these fixes.
 - [ ] [MYT-016 Verify release usability](tasks/MYT-016-verify-release-usability.md)
 - [ ] [MYT-018 Package and verify first release](tasks/MYT-018-package-and-verify-first-release.md)
 
-**Exit criterion.** The first build installs and passes core acceptance checks and verifies responsiveness under NFR-1 on Fedora KDE Wayland.
+**Execution order.** Lifecycle (MYT-014) → usability and RPM preparation in
+parallel (MYT-016/018) → isolated performance review (MYT-015) → clean installed
+RPM verification (MYT-018). Integrate each completed batch into dev before the
+next; define file ownership before parallel dispatch. Full ownership, dependencies,
+verification, capacity policy and handoffs are in
+[MYT-018](tasks/MYT-018-package-and-verify-first-release.md#proposed-batches).
+Execution authorized on 2026-12-06. Each batch must pass its exit checks before downstream final verification.
+
+**Exit criterion.** The RPM installs with application dependencies resolved
+automatically, every shipped feature passes native Fedora KDE Wayland checks,
+and recorded measurements plus a responsiveness review satisfy NFR-1. Confirm
+release scope/version/delivery/signing decisions before publication.
 
 ### 4. Expand features and distribution
 
@@ -120,6 +109,14 @@ prerequisite or replacement for these fixes.
 **Exit criterion.** Each selected feature passes its checks. If FR-4 is selected, verify live split session responsiveness under NFR-1.
 
 ## Decisions
+
+- Part 3 execution · 2026-12-06: the user selected Fedora RPM with dependencies
+  resolved by dnf for the first release. MYT-024 remains additional Flatpak
+  distribution in Part 4. Ship Iced only as a 0.1.0 preview RPM download for
+  the verified reference environment initially; signing remains open.
+- The user selected measurements plus responsiveness review for MYT-015;
+  MYT-005 stays deferred. Any new numeric performance gate is a proposal until
+  approved. Compare MYT-001 results only with comparable endpoints/instrumentation.
 
 - Apply NFR-1 during implementation and verification. Use the MYT-001 baseline where measurement methods are comparable. Define the initial settings controls in MYT-013. Revisit MYT-005 if numeric release targets are needed.
 

@@ -2,14 +2,171 @@
 
 ## Description
 
-Choose a first distribution format. Document installation, launch, and usage, then verify the installation on the target environment.
+Package the first release for Fedora KDE Plasma Wayland, automatically resolving
+application dependencies. Document installation, launch, controls and limitations,
+then verify the installed artifact on a clean supported desktop.
 
 ## Acceptance criteria
 
-- Record the distribution format, document installation and use, and verify the package installs and launches on Fedora KDE Wayland.
-- Verify installation on a clean supported desktop. The install must bundle or automatically resolve all application runtime dependencies without requiring the user to install libraries separately.
+- Record the chosen format, supported environment/architecture and shipped feature
+  inventory. Build a reproducible release artifact from an identified dev revision
+  with locked dependencies and record its checksum and build/package instructions.
+- Audit Cargo features, transitive native dependencies, ELF dependencies and
+  libraries loaded at runtime. Default release uses Iced with Wayland-only tiny-skia
+  and Alacritty. Exclude X11 fallback and application-specific host setup; document
+  any dependency exception under NFR-5 before adopting it.
+- On a clean supported Fedora KDE Wayland desktop without Rust/build dependencies,
+  install the RPM through dnf and verify all application runtime dependencies are
+  automatically resolved. Include dynamically loaded Wayland/cursor/xkbcommon
+  libraries in the audit; ELF linkage alone is insufficient. Verify shell startup,
+  desktop launch and command-line launch from the installed paths.
+- Verify every shipped feature on native Wayland against the installed artifact,
+  using MYT-014 lifecycle and MYT-016 usability matrices and MYT-015 performance
+  review. Prove native backend/no XWayland fallback with recorded session/client
+  evidence. Record clean environment, package versions, artifact checksum and results.
+- Verify settings persistence across reinstall/upgrade where applicable, removal
+  without deleting user configuration, desktop metadata and useful launch errors.
+  Preserve normal host shell/startup/history behavior without manual profile setup.
+- Update README.md installation, launch, controls, troubleshooting, supported scope,
+  dependency handling and known limitations; reconcile implemented features currently
+  described as planned. Keep build instructions separate from end-user installation.
+- Close only after MYT-014/015/016 pass on the final candidate, installation and
+  installed-feature checks pass, and remaining release decisions are recorded.
+  Publishing/uploading/tagging is a separate final release action after review.
 
 ## Related requirements
 
-- NFR-4 · Native Wayland
-- NFR-5 · Dependency independence
+- FR-1, FR-2, FR-3, FR-5, FR-6 · Installed core feature acceptance.
+- NFR-1, NFR-2 · Responsive and usable release.
+- NFR-4 · Every shipped feature verified on native Wayland.
+- NFR-5 · Bundle or automatically resolve application runtime dependencies.
+
+## Dev notes
+
+### Release decisions
+
+- First-release format was open at planning start. User selected **Fedora RPM with
+  dependencies resolved by dnf** on 2026-12-06. A Cargo build or bare binary is not
+  installation acceptance. Validate package feasibility/runtime dependency mapping
+  during Batch 2; bring any inability to meet NFR-5 back as a concrete decision.
+- User selected documented measurements plus responsiveness review for MYT-015.
+  MYT-005 remains deferred. No newly invented numeric performance gate is approved.
+- Approved shipped scope: default Iced frontend only; GTK4/VTE remains an optional
+  development reference. If another frontend/feature is shipped, expand dependency
+  audit and native feature verification before release. Splits and other Part 4
+  features remain deferred; MYT-024 is additional Flatpak distribution after this
+  release, not a prerequisite or a substitute for RPM acceptance.
+- Confirm before publication: supported Fedora release/architecture list (initial
+  verification environment is the reference Fedora KDE Wayland desktop), release
+  version/channel, artifact delivery location and signing policy. Cargo currently
+  says 0.1.0; this is not a publication decision. The coordinator can prepare a local
+  unsigned candidate while these choices remain open, clearly labelled for review.
+
+### Proposed batches
+
+User authorized execution on 2026-12-06 and accepted Iced-only scope, a 0.1.0
+preview RPM download and initial support limited to the verified reference
+environment. Signing remains open; prepare an unsigned local candidate for review.
+Record concrete owner assignments at each batch checkpoint.
+
+| Batch | Jobs and owners | Dependencies and exit |
+| --- | --- | --- |
+| 0: establish candidate | Coordinator verifies checkout/ancestry, consultation, task scope, file ownership, usage and release choices. | Planning complete; before execution recheck dev/worktrees and record starting SHA. Preserve these planning edits in the agreed baseline before worker branches. |
+| 1: lifecycle | Lifecycle agent executes MYT-014; coordinator integrates shared-file changes and reviews. | Start from agreed dev. Exit: failure/resize/output/close matrix passes, focused checks pass, evidence saved, branch integrated into dev. |
+| 2: usability and package preparation | Usability agent executes MYT-016; packaging agent prepares RPM recipe, dependency audit and README under MYT-018. | Both start from Batch 1 dev. Work may run in parallel with disjoint files; only usability uses native test desktop. Exit: usability passes; RPM builds and install instructions/dependency mapping are reviewable; integrate both into dev. |
+| 3: performance | Performance agent executes MYT-015 on the stable candidate; others pause competing workloads. | Batch 2 integrated and release build inputs frozen. Exit: reproducible data, endpoint caveats and responsiveness review recorded. Fix regressions through owners, integrate, and rerun affected checks before advancing. |
+| 4: installed release gate | Packaging agent installs exact candidate RPM on a clean supported desktop; lifecycle/usability owners assist serially. Coordinator reviews final evidence. | MYT-014/015/016 pass. Exit: dependency-complete installation, full shipped-feature native matrix, installed responsiveness review, documentation and checksum/revision linkage pass. Integrate final records into dev and clean completed job worktrees. |
+
+- Development checks are not sufficient for Batch 4. Replay the native matrices
+  using the installed paths and actual dependency environment. Use the same binary
+  checksum as measured where possible; otherwise record why and repeat affected
+  performance measurements. Any runtime/build/dependency change invalidates affected
+  earlier results. Documentation-only changes need document/link checks.
+- A failing prerequisite pauses downstream final verification, not independent
+  investigation. Record bugs and resolve them in dependency order. Do not waive
+  failed acceptance silently or close a task solely because code is merged.
+
+### Shared-file ownership and integration
+
+- Coordinator exclusively owns PLAN.md, AGENTS.md, Cargo.toml/Cargo.lock,
+  `src/iced_frontend/mod.rs` and shared policy changes unless ownership is explicitly
+  transferred before dispatch. Agree interfaces first, especially lifecycle updates,
+  stable tab identity, prompt generation and completion request/result contracts.
+- Lifecycle owner: MYT-014 and `src/iced_frontend/session.rs`. Usability owner:
+  MYT-016, `command_editor.rs`, `grid.rs`, `settings_view.rs` as agreed. Adapter/Zsh
+  files have no concurrent editor; assign one owner before any fix. Performance
+  owner: MYT-015, measurement tooling/data. Packaging owner: MYT-018, packaging
+  files, desktop assets and README.md. Other task owners submit amendments to the
+  packaging owner/coordinator rather than concurrently editing this file.
+- Use one codex/ branch and isolated worktree per implementation job under
+  `/home/falcon/.codex/worktrees/<job>/mytthy`, attached to its chat. Branch each
+  batch from the same recorded integrated dev commit; never mutate another job's
+  checkout. Native test desktop and performance reference have one owner at a time.
+- At dispatch list each active task/focus in PLAN.md Current work; update blockers
+  as they arise. Each owner records checks/results/handoff in its task. Coordinator
+  reviews diffs and proportional tests, merges completed branches into dev in
+  dependency order, resolves shared notes, confirms ancestry, then removes only
+  clean completed worktrees. Do not delete the checkout attached to an active chat;
+  relocate/finish that chat first. Keep incomplete worktrees with an explicit handoff.
+- Integrated batch checks: formatting, affected tests, Clippy with warnings denied,
+  GUI-free library check and locked release build for the default feature set.
+  Suggested commands: `cargo fmt --check`, `cargo test --locked`,
+  `cargo clippy --locked --all-targets -- -D warnings`,
+  `cargo check --locked --no-default-features --lib`, `cargo build --locked --release`.
+  Start with narrower tests during fixes. Do not enable GTK/all features for the
+  default release unless shipped scope changes. Audit the resolved feature tree
+  for native dependencies and absent X11 fallback in the actual artifact.
+
+### Capacity and durable checkpoints
+
+- Check account usage before every substantial batch and at meaningful checkpoints;
+  account limits are shared. Planning check was 13% five-hour / 2% weekly used.
+  Operational reserve: at 85% used in either window, finish the smallest safe
+  checkpoint and save handoff before another substantial batch; checkpoint earlier
+  if consumption rises quickly. This is a coordination policy, not a product target.
+  Do not reset limits or spend credits automatically.
+- Save a durable checkpoint after reproduction, each verified/integrated batch,
+  candidate freeze, and installed gate, plus before pausing for capacity/blockers.
+  Record branch/SHA/worktree, owned files, exact commands and pass/fail results,
+  artifact paths/checksums, decisions, remaining gaps and next action in task Dev
+  notes. Keep compact non-sensitive evidence/scripts/data in tracked task attachments
+  or a durable release evidence location; do not rely only on /tmp. Keep exact
+  hardware identifiers and private shell content out of tracked evidence.
+- On completion or pause remove Current work entries; check milestone boxes only
+  when acceptance passes and add Conclusion then. Preserve uncommitted user work.
+
+### Checkout and consultation handoff · 2026-12-06
+
+- Started clean on primary dev e845c6e, equal to local origin/dev (no remote fetch).
+  Both bug tips 0dfa759/6e8d704 and merge af61d2a are ancestors. Completed worker
+  worktrees are absent. Retained coordinator checkout is clean, detached at af61d2a;
+  retain it while attached to its chat. No implementation worktree was created here.
+- Read and messaged Plan roadmap part 2 batches chat
+  `01a1ea0b-c003-7c10-bcce-257cce601be3` on local. Adopted integrated stack and
+  per-tab ownership, background PTY architecture, completed integration and retained
+  checkout warning. Confirmed against Git/Cargo/session source. Adopted its release
+  gaps (current lifecycle rerun, isolated performance, runtime dependency audit,
+  installed candidate checks, README refresh), which define Batches 1–4.
+- Read and messaged Bug reporter chat `01a228fa-0383-7ed3-9426-5801ea2e48ea`
+  on local. No newer reports; adopted its evidence distinctions and missing explicit
+  fresh path/no-match/foreground checks into MYT-016. Closed bug acceptance records
+  remain historical evidence; native /tmp captures/harnesses are unavailable.
+- Older open/unmerged notes conflict with current ancestry and final task records;
+  current e845c6e reconciliation governs. Neither consulted chat nor this planning
+  pass reran runtime checks. Source review confirms default Iced Wayland tiny-skia
+  and Alacritty and runtime Wayland/xkbcommon needs, not release-package acceptance.
+- Planning only: four task plans updated; no application source, package recipe,
+  tests, native sessions or release artifacts changed/created. Next action after
+  user review is Batch 0 preflight and preserving the plan in the execution baseline.
+
+- Final planning checkpoint: document links/task headings and `git diff --check`
+  passed. Usage was 18% five-hour / 3% weekly used. Changes are uncommitted in the
+  primary dev checkout for review; Current work is cleared because planning is
+  complete and execution has not started. All four milestone entries stay open.
+
+### Execution preflight · 2026-12-06
+
+- User accepted the proposed release scope and authorized the batches. Primary
+  dev still has only this chat's five planning-file edits on e845c6e. Preserve
+  them in the baseline before starting worker worktrees. Usage: 19% five-hour,
+  3% weekly. Coordinator owns shared files and integration; MYT-014 starts first.
