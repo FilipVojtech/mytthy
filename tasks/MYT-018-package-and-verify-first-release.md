@@ -273,3 +273,16 @@ Record concrete owner assignments at each batch checkpoint.
   (95% used), superseding the earlier 85% coordination reserve. Coordinator's latest
   reported usage was 78% five-hour / 12% weekly. Final MYT-014/015/016 and installed
   native/normal-desktop/SELinux gates remain tracked; MYT-018 is not closed.
+
+### Coordinator integration checkpoint · 2026-12-06
+
+- Integrated packaging tip 38be0b7 into dev. Copied the ignored source-verified
+  candidate into the primary checkout's `dist/private/` and verified SHA256SUMS.
+  Do not remove these local artifacts with completed worktrees. Source revision
+  3521476 and binary checksum link the artifact to the passing lifecycle code.
+- MYT-014 is complete and integrated; installed lifecycle replay remains a release
+  boundary check. MYT-016 has fresh partial native coverage on the isolated
+  installed executable, with remaining criteria explicitly open. MYT-015 has not
+  started. The isolated root still contains the provisional RPM with identical
+  executable/runtime requirements; install the final source-verified RPM after
+  the usability owner releases the root and record metadata/checksum identity.

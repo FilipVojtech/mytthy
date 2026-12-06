@@ -5,7 +5,7 @@ Build a responsive terminal emulator with graphical settings and familiar mouse 
 ## Current work
 
 - [MYT-016](tasks/MYT-016-verify-release-usability.md) · Batch 2: usability owner checking completion/input/geometry on the installed candidate.
-- [MYT-018](tasks/MYT-018-package-and-verify-first-release.md) · Packaging agent preparing private RPM recipe/dependency audit independently; final candidate waits for integrated lifecycle/usability checks.
+- [MYT-018](tasks/MYT-018-package-and-verify-first-release.md) · RPM preparation integrated; final installed gate waits for usability, performance and normal desktop verification.
 
 ## Functional requirements
 

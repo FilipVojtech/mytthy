@@ -47,3 +47,9 @@
 - `src/lib.rs` exposes shared policy such as `src/session.rs` and
   `src/settings.rs`. Keep those modules independent of frontend and
   terminal-engine types so they build with frontend features disabled.
+- `packaging/rpm/` builds the default frontend preview RPM and records its
+  source, executable checksum and dependency audit. Generated `dist/` output
+  stays out of Git; preserve candidate artifacts before deleting job worktrees.
+- `tools/verification/` supplies developer-only native KWin test helpers.
+  Run them on a private compositor with disposable settings and history.
+  Keep fault injection and protocol logging out of release performance runs.
