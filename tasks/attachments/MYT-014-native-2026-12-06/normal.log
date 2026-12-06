@@ -1,0 +1,10 @@
+[19:44:34.156011] wl_registry#2.global(1, "wl_compositor", 6)
+[19:44:34.156190] wl_registry#2.global(61, "xdg_wm_base", 6)
+[19:44:34.156304]  -> wl_registry#2.bind(1, "wl_compositor", 6, new id [unknown]#3)
+[19:44:34.156549]  -> wl_registry#2.bind(61, "xdg_wm_base", 6, new id [unknown]#14)
+[19:44:34.187215] wl_registry#28.global(1, "wl_compositor", 6)
+[19:44:34.187566] wl_registry#28.global(61, "xdg_wm_base", 6)
+[19:44:34.188695] wl_registry#31.global(1, "wl_compositor", 6)
+[19:44:34.188820] wl_registry#31.global(61, "xdg_wm_base", 6)
+MYTTHY_TEST_ACCOUNT_THREAD 10
+MYTTHY_TEST_ACCOUNT_THREAD 10

@@ -1,0 +1,18 @@
+[
+  {
+    "event": "environment",
+    "os_release": "NAME=\"Fedora Linux\"\nVERSION=\"45 (KDE Plasma Desktop Edition)\"\nRELEASE_TYPE=stable\nID=fedora\nVERSION_ID=45\nVERSION_CODENAME=\"\"\nPRETTY_NAME=\"Fedora Linux 45 (KDE Plasma Desktop Edition)\"\nANSI_COLOR=\"0;38;2;60;110;180\"\nLOGO=fedora-logo-icon\nCPE_NAME=\"cpe:/o:fedoraproject:fedora:45\"\nDEFAULT_HOSTNAME=\"fedora\"\nHOME_URL=\"https://fedoraproject.org/\"\nDOCUMENTATION_URL=\"https://docs.fedoraproject.org/en-US/fedora/f45/\"\nSUPPORT_URL=\"https://ask.fedoraproject.org/\"\nBUG_REPORT_URL=\"https://bugzilla.redhat.com/\"\nREDHAT_BUGZILLA_PRODUCT=\"Fedora\"\nREDHAT_BUGZILLA_PRODUCT_VERSION=45\nREDHAT_SUPPORT_PRODUCT=\"Fedora\"\nREDHAT_SUPPORT_PRODUCT_VERSION=45\nSUPPORT_END=2027-12-08\nVARIANT=\"KDE Plasma Desktop Edition\"\nVARIANT_ID=kde\n",
+    "kwin": "kwin 6.8.4",
+    "backend": "private KWin virtual Wayland, no --xwayland and DISPLAY unset"
+  },
+  {
+    "event": "candidate",
+    "binary": "/tmp/mytthy-part3-target/release/mytthy",
+    "sha256": "4e955d16cdd22766019916e0a9978efa6990bb0604da3d9ae3208a5d45dccc13"
+  },
+  {
+    "event": "pending-tab-handoff",
+    "result": "pass",
+    "new_tab_draft_and_submission_preserved": true
+  }
+]

@@ -1,0 +1,8 @@
+[19:47:13.232006] wl_registry#2.global(1, "wl_compositor", 6)
+[19:47:13.232280] wl_registry#2.global(61, "xdg_wm_base", 6)
+[19:47:13.232610]  -> wl_registry#2.bind(1, "wl_compositor", 6, new id [unknown]#3)
+[19:47:13.232943]  -> wl_registry#2.bind(61, "xdg_wm_base", 6, new id [unknown]#14)
+[19:47:13.294979] wl_registry#28.global(1, "wl_compositor", 6)
+[19:47:13.295442] wl_registry#28.global(61, "xdg_wm_base", 6)
+[19:47:13.299086] wl_registry#31.global(1, "wl_compositor", 6)
+[19:47:13.299425] wl_registry#31.global(61, "xdg_wm_base", 6)

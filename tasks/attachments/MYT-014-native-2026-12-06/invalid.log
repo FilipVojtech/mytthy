@@ -1,0 +1,9 @@
+[19:44:36.380722] wl_registry#2.global(1, "wl_compositor", 6)
+[19:44:36.380873] wl_registry#2.global(61, "xdg_wm_base", 6)
+[19:44:36.380951]  -> wl_registry#2.bind(1, "wl_compositor", 6, new id [unknown]#3)
+[19:44:36.381045]  -> wl_registry#2.bind(61, "xdg_wm_base", 6, new id [unknown]#14)
+[19:44:36.400727] wl_registry#28.global(1, "wl_compositor", 6)
+[19:44:36.401012] wl_registry#28.global(61, "xdg_wm_base", 6)
+Could not launch /tmp/mytthy-native-b71h7nrv/bad-�: shell path is not UTF-8
+[19:44:36.410967] wl_registry#36.global(1, "wl_compositor", 6)
+[19:44:36.411195] wl_registry#36.global(61, "xdg_wm_base", 6)
