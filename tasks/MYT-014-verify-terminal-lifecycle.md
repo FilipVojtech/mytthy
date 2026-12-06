@@ -140,3 +140,10 @@ now support the remaining release batches; installed-package replay remains MYT-
   and MYT-018 installed RPM replay. The controller supports arbitrary binary paths
   and `fixture=False, wayland_debug=False` for unmodified artifact observations.
   Keep test-only interposer/logging out of reported release performance numbers.
+
+- Coordinator integration checkpoint: merged 99b4d03 into dev at 70b65a4;
+  recorded closure at c02b8d6. Formatting, seven shared-library tests, all-target
+  Clippy with warnings denied, GUI-free library check and locked release rebuild
+  passed. The rebuild retained the same binary SHA256 above; the agent's 12
+  frontend tests remain applicable. Completed lifecycle worktree was removed
+  after ancestry verification and owner relocation to MYT-016.
