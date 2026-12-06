@@ -65,35 +65,35 @@ The first release targets local terminal use on Fedora KDE Wayland. Each milesto
 
 **Exit criterion.** The app runs locally and satisfies FR-1, FR-2, FR-3, FR-5, and FR-6.
 
-### Scheduled milestone 2 bug-fix batch
+### Completed milestone 2 bug-fix batch
 
-Consulted Bug reporter chat `01a228fa-0383-7ed3-9426-5801ea2e48ea` and
-adopted its evidence distinctions, shared-editor ownership recommendation,
-and investigation of local refinements. Both bugs remain open. Schedule
-this batch before MYT-016 release usability verification.
+MYT-BUG-001 and MYT-BUG-002 were verified and merged into `dev` at
+`af61d2a`. The 2026-12-06 coordination review confirmed both implementation
+tips (`0dfa759` adapter and `6e8d704` frontend) are ancestors of `dev`.
+Completed implementation worktrees are removed; the primary checkout and
+the previous coordinator checkout are retained.
 
-| Order | Job | Ownership and exit |
+| Order | Job | Ownership and outcome |
 | --- | --- | --- |
-| 1 | Reproduce MYT-BUG-001 and capture MYT-BUG-002 geometry | One frontend owner records empty and whitespace drafts, exact completion gesture, shell configuration/keymap, recovery, and before/after editor bounds. User screenshot is evidence of the visible state. |
-| 2 | Fix MYT-BUG-001 completion isolation and recovery | Investigate Zsh completion behavior, buffer restoration, reply delivery, and bounded recovery. Preserve command, path, and option completion. Keep command_editor.rs and mod.rs under the frontend owner. |
-| 3 | Fix MYT-BUG-002 stable feedback layout | The same owner evaluates reserved feedback space or a stable feedback region, including wrapped errors and enlarged fonts. This is a merge order for shared files, with no hard functional dependency on BUG-001. |
-| 4 | Verify and integrate the combined build | Run each bug's focused regressions and native KDE Plasma Wayland acceptance checks, then close each bug independently when its criteria pass. Merge into dev before another batch and remove finished job worktrees. |
+| 1 | Reproduce and choose scope | Configured Oh My Zsh reproduced blocked completion replies; native geometry captured suggestion-related editor movement. Reporter screenshot and persistence report were treated as separate evidence. |
+| 2 | Isolate completion and bound recovery | Adapter owner scoped native menu selection off and added a five-second deadline. Frontend owner retained matching errors across transient readiness loss. The existing completion request/result interface was preserved. |
+| 3 | Stabilize feedback layout | One frontend owner controlled command_editor.rs and mod.rs. Suggestions precede a keyed editor; a fixed, scrollable feedback region handles wrapping and enlarged fonts. |
+| 4 | Verify and integrate | Focused regressions, Clippy, formatting and native KDE Plasma Wayland checks passed as recorded in the bug tasks. Adapter ancestry was integrated before the combined frontend branch was merged into dev. |
 
-An adapter worker may investigate shell_adapter.rs and Zsh hooks alongside
-the frontend owner after their request/recovery interface and file ownership
-are agreed. Coordinate changes to completion result types through the owner.
-Use separate worktrees for any parallel implementation. Broad editor or
-completion replacement requires evidence from reproduction and a recorded
-scope decision. MYT-011 and MYT-030 are completed implementation references.
-No reviewed future task supplies an overhaul, and MYT-016 verifies the result.
+Consultation with Bug reporter chat `01a228fa-0383-7ed3-9426-5801ea2e48ea`
+informed reproduction, evidence distinctions, local fixes, UI refinements,
+and shared-file ownership. The 2026-12-06 read-only follow-up found no newer
+reports. Source review found no material correctness issue. Historical task
+checkpoints describe earlier states; the conclusions and final verification
+records govern closure.
 
-At the reproduction gate, record the supported empty-input behavior, a
-bounded recovery interval, and the chosen feedback layout. Proposed defaults
-are app-owned suggestions without unsolicited insertion, a recoverable
-completion error on a missing reply, and feedback geometry independent of
-message visibility. Exact timeout and layout remain implementation decisions
-to settle with evidence. Request user input if an option changes expected
-completion behavior or reduces usable input space materially.
+The native captures and harnesses formerly under `/tmp` are no longer
+available. This review reused the recorded passing checks and implementation
+handoff; it did not rerun runtime verification. Final bug notes do not explicitly
+enumerate fresh post-fix native path, no-match, or foreground-program results.
+Carry those spot checks into MYT-016 alongside the closed bug regressions.
+MYT-011/MYT-030 remain implementation references; no planned overhaul is a
+prerequisite or replacement for these fixes.
 
 ### 3. Verify and release the first build
 

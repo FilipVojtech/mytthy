@@ -51,6 +51,10 @@ recreating the input state. Focused layout and native Wayland checks passed.
 
 ## Dev notes
 
+The checkpoints below are chronological history. Earlier statements that work
+is outstanding or unmerged are superseded by Final combined verification and
+the coordinator reconciliation at the end of this file.
+
 - Place under milestone 2, **Build the core terminal**: this refines the
   existing editor layout from [MYT-011](MYT-011-implement-click-to-position.md)
   and completion UI from [MYT-030](MYT-030-implement-command-completion.md).
@@ -178,3 +182,22 @@ recreating the input state. Focused layout and native Wayland checks passed.
 - Editor children are keyed so inserting/removing suggestions preserves the
   native input widget's focus and drag state. This closes the shared-layout
   concern without changing shell input policy or introducing dependencies.
+
+### Coordinator reconciliation · 2026-12-06
+
+- Confirmed source is merged into dev at af61d2a, including adapter tip
+  0dfa759 and frontend tip 6e8d704. Both ancestry checks passed. Completed
+  implementation worktrees are absent; primary and coordinator checkouts
+  are retained. The original reporter attachment is still tracked.
+- Reconsulted Bug reporter chat 01a228fa-0383-7ed3-9426-5801ea2e48ea and
+  read the implementation worker's final handoff. No newer report was found.
+  A separate read-only agent reviewed completion isolation, timeout/late-reply
+  identity guards and frontend routing without a material correctness finding.
+- Closure relies on the recorded focused and native acceptance results above,
+  not solely on patch presence. No source changes or runtime reruns occurred
+  during this reconciliation. Temporary native captures, logs and harnesses
+  are now absent; the tracked screenshot remains the original report evidence.
+- Reporter identified that final bug notes do not explicitly enumerate fresh
+  post-fix native path completion, no-match, or foreground-program input
+  checks. Earlier MYT-030 records cover those behaviors; MYT-016 will spot-check
+  them with the bug regressions. Do not describe them as freshly rerun here.
