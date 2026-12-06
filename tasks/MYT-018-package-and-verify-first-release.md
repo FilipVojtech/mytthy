@@ -286,3 +286,12 @@ Record concrete owner assignments at each batch checkpoint.
   started. The isolated root still contains the provisional RPM with identical
   executable/runtime requirements; install the final source-verified RPM after
   the usability owner releases the root and record metadata/checksum identity.
+
+- Final source-verified RPM reinstalled into the idle isolated root successfully.
+  dnf check and installed `rpm -V mytthy` passed; installed manifest records clean
+  source 3521476 and locked-cargo-build provenance, with the same 4e955d… binary.
+  Standard rpmkeys signature checking rejects this unsigned candidate as expected;
+  `rpmkeys --checksig --nosignature` reports digests OK. No signature policy was
+  changed. See `attachments/MYT-018-rpm-2026-12-06/final-installation.json`.
+- Completed packaging worktree was removed after ancestry verification, artifact
+  preservation and usability-owner relocation to the primary wrapper path.
