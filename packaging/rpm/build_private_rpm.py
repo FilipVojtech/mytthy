@@ -81,19 +81,18 @@ def main():
     if args.binary:
         binary = args.binary.resolve()
     else:
-        run("cargo", "build", "--locked", "--release", "--no-default-features", "--features", "iced-frontend",
-            "--bin", "mytthy", cwd=ROOT, env=env)
+        run("cargo", "build", "--locked", "--release", "--bin", "mytthy", cwd=ROOT, env=env)
         target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
         binary = target.resolve() / "release/mytthy"
     if not binary.is_file():
         parser.error(f"Release executable not found: {binary}")
     metadata = json.loads(output("cargo", "metadata", "--offline", "--locked", "--format-version", "1",
-                                 "--no-default-features", "--features", "iced-frontend", "--filter-platform", TARGET))
+                                 "--filter-platform", TARGET))
     names = {p["name"] for p in metadata["packages"] if p["id"] in {n["id"] for n in metadata["resolve"]["nodes"]}}
     forbidden = names & {"gtk4", "vte4", "x11-dl", "x11rb", "wgpu"}
     if forbidden:
         raise RuntimeError(f"Unexpected default dependencies: {sorted(forbidden)}")
-    features = output("cargo", "tree", "--offline", "--locked", "--no-default-features", "--features", "iced-frontend", "-e", "features")
+    features = output("cargo", "tree", "--offline", "--locked", "-e", "features")
     if 'winit feature "x11"' in features:
         raise RuntimeError("Unexpected winit X11 feature")
     needed = output("readelf", "-d", str(binary))
@@ -120,7 +119,7 @@ def main():
                     "target": TARGET, "supported_environment": "Fedora 45 KDE Plasma Wayland x86_64",
                     "source_date_epoch": epoch, "dependency_inventory_count": count,
                     "rustc": output("rustc", "--version"), "cargo": output("cargo", "--version"),
-                    "build_features": "--no-default-features --features iced-frontend --bin mytthy",
+                    "build_features": "default (iced-frontend), --bin mytthy",
                     "release_verification": "pending; see MYT-014/015/016/018"}
         (payload / "build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         top = work / "rpmbuild"
